@@ -1,0 +1,22 @@
+# Training configuration (Milestone 2)
+seed: 42
+
+yolo:
+  model: yolo11s.pt          # Start baseline with yolo11n.pt @ 640, then scale to 960/1280 if small objects dominate
+  imgsz: 960
+  epochs: 50
+  batch: 16
+  patience: 15
+  max_det: 600               # Crucial for dense SKU-110K shelves (max observed 533 in shard 0)
+  project: runs/detect
+  name: sku110k_yolo
+
+faster_rcnn:
+  backbone: fasterrcnn_resnet50_fpn_v2
+  imgsz: 640
+  epochs: 15
+  batch_size: 4
+  lr: 0.0005
+  weight_decay: 0.0001
+  box_detections_per_img: 600  # Default torchvision limit is 100; raised for dense shelves
+  save_dir: models

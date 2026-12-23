@@ -1,0 +1,243 @@
+{
+  "settings": {
+    "repo": "benjamintli/sku110k",
+    "size": 640,
+    "export_size": 1280,
+    "min_side": 2,
+    "seed": 42,
+    "max_distance": 25,
+    "max_shards": {
+      "train": null,
+      "val": null,
+      "test": null
+    }
+  },
+  "quality": [
+    {
+      "split": "train",
+      "images": 433,
+      "boxes_before": 62387,
+      "boxes_after": 62387,
+      "repeated_boxes": 0,
+      "boxes_outside_photo": 239,
+      "rotated_photos": 21,
+      "images_without_boxes": 0,
+      "boxes_removed": 0,
+      "damaged_images": 0
+    },
+    {
+      "split": "val",
+      "images": 294,
+      "boxes_before": 44051,
+      "boxes_after": 44051,
+      "repeated_boxes": 0,
+      "boxes_outside_photo": 136,
+      "rotated_photos": 16,
+      "images_without_boxes": 0,
+      "boxes_removed": 0,
+      "damaged_images": 0
+    },
+    {
+      "split": "test",
+      "images": 420,
+      "boxes_before": 61461,
+      "boxes_after": 61461,
+      "repeated_boxes": 0,
+      "boxes_outside_photo": 190,
+      "rotated_photos": 25,
+      "images_without_boxes": 0,
+      "boxes_removed": 0,
+      "damaged_images": 0
+    }
+  ],
+  "eda": [
+    {
+      "split": "train",
+      "images": 433,
+      "objects": 62387,
+      "mean per image": 144.1,
+      "median per image": 138.0,
+      "max per image": 501.0,
+      "small <32px (%)": 70.1,
+      "medium 32-96px (%)": 29.9,
+      "large >=96px (%)": 0.0,
+      "median side (px)": 27.1000003815,
+      "overlapped >20% (%)": 0.0
+    },
+    {
+      "split": "val",
+      "images": 294,
+      "objects": 44051,
+      "mean per image": 149.8,
+      "median per image": 139.0,
+      "max per image": 466.0,
+      "small <32px (%)": 73.0,
+      "medium 32-96px (%)": 27.0,
+      "large >=96px (%)": 0.0,
+      "median side (px)": 26.0,
+      "overlapped >20% (%)": 0.0
+    },
+    {
+      "split": "test",
+      "images": 420,
+      "objects": 61461,
+      "mean per image": 146.3,
+      "median per image": 136.5,
+      "max per image": 533.0,
+      "small <32px (%)": 71.1,
+      "medium 32-96px (%)": 28.9,
+      "large >=96px (%)": 0.0,
+      "median side (px)": 26.2999992371,
+      "overlapped >20% (%)": 0.0
+    }
+  ],
+  "density_groups": [
+    {
+      "boxes": "0-50",
+      "train": 0.7,
+      "val": 0.3,
+      "test": 0.2
+    },
+    {
+      "boxes": "51-100",
+      "train": 4.6,
+      "val": 2.7,
+      "test": 4.5
+    },
+    {
+      "boxes": "101-150",
+      "train": 64.0,
+      "val": 61.6,
+      "test": 61.9
+    },
+    {
+      "boxes": "151-200",
+      "train": 23.8,
+      "val": 26.2,
+      "test": 26.0
+    },
+    {
+      "boxes": "201-300",
+      "train": 6.2,
+      "val": 8.2,
+      "test": 6.2
+    },
+    {
+      "boxes": "300+",
+      "train": 0.7,
+      "val": 1.0,
+      "test": 1.2
+    }
+  ],
+  "split": [
+    {
+      "split": "train",
+      "images": 433,
+      "used": 433,
+      "removed for leakage": 0,
+      "share of used (%)": 37.8
+    },
+    {
+      "split": "val",
+      "images": 294,
+      "used": 294,
+      "removed for leakage": 0,
+      "share of used (%)": 25.6
+    },
+    {
+      "split": "test",
+      "images": 420,
+      "used": 420,
+      "removed for leakage": 0,
+      "share of used (%)": 36.6
+    }
+  ],
+  "near_duplicate_pairs": 0,
+  "brightness": [
+    {
+      "split": "test",
+      "count": 420.0,
+      "mean": 118.3,
+      "std": 13.1,
+      "min": 80.1,
+      "25%": 110.2,
+      "50%": 117.6,
+      "75%": 126.2,
+      "max": 173.5
+    },
+    {
+      "split": "train",
+      "count": 433.0,
+      "mean": 116.1,
+      "std": 13.5,
+      "min": 43.3,
+      "25%": 108.5,
+      "50%": 117.1,
+      "75%": 124.2,
+      "max": 157.3
+    },
+    {
+      "split": "val",
+      "count": 294.0,
+      "mean": 118.3,
+      "std": 13.6,
+      "min": 46.9,
+      "25%": 109.7,
+      "50%": 119.0,
+      "75%": 126.6,
+      "max": 162.9
+    }
+  ],
+  "original_sizes": [
+    {
+      "width": 2448.0,
+      "height": 3264.0,
+      "images": 478
+    },
+    {
+      "width": 1920.0,
+      "height": 2560.0,
+      "images": 236
+    },
+    {
+      "width": 2336.0,
+      "height": 4160.0,
+      "images": 89
+    },
+    {
+      "width": 2340.0,
+      "height": 4160.0,
+      "images": 75
+    },
+    {
+      "width": 3264.0,
+      "height": 2448.0,
+      "images": 61
+    },
+    {
+      "width": 2560.0,
+      "height": 1920.0,
+      "images": 56
+    },
+    {
+      "width": 3120.0,
+      "height": 4208.0,
+      "images": 28
+    },
+    {
+      "width": 3120.0,
+      "height": 4160.0,
+      "images": 27
+    },
+    {
+      "width": 3024.0,
+      "height": 3024.0,
+      "images": 16
+    },
+    {
+      "width": 2160.0,
+      "height": 3840.0,
+      "images": 16
+    }
+  ]
+}

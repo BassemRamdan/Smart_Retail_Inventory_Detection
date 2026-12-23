@@ -1,0 +1,1 @@
+# Keep models/ directory tracked while ignoring heavy *.pt / *.pth weights.

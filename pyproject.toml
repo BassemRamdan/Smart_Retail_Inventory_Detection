@@ -1,0 +1,11 @@
+[project]
+name = "smart-retail-inventory-detection"
+version = "0.1.0"
+description = "Smart Retail Inventory Detection — Shelf product detection, counting, low-stock alerting, REST API, and MLOps pipeline."
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

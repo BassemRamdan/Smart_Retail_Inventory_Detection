@@ -1,0 +1,20 @@
+# Runtime inference & counting configuration (Milestone 2 & 3)
+backend: yolo                # "yolo" | "faster_rcnn"
+model_path: models/best.pt
+image_size: 640              # Must match the training resolution used for the loaded weights
+export_size: 1280
+
+conf_threshold: 0.25
+iou_threshold: 0.50
+max_det: 600
+
+counting:
+  low_stock_threshold: 10    # Store-configurable total visible item threshold
+  zone_count: 3              # Horizontal shelf zones (left / center / right) for local gap flags
+  zone_low_stock_threshold: 3
+  empty_gap_ratio: 0.20      # Flag horizontal gap if gap width >= 20% of image width inside a shelf band
+
+mlops:
+  uncertain_conf_low: 0.20
+  uncertain_conf_high: 0.45
+  uncertain_share_alert: 0.30

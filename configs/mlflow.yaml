@@ -1,0 +1,3 @@
+tracking_uri: file:./mlruns
+experiment_name: smart-retail-inventory-detection
+registered_model_name: sku110k-shelf-detector

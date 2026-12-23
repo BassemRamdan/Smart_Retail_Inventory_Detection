@@ -1,0 +1,22 @@
+# Dataset configuration for SKU-110K (YOLO & Milestone 1 pipeline)
+# Update `path` to your local or Colab processed dataset folder before training.
+path: data/processed
+train: train.txt
+val: val.txt
+test: test.txt
+
+names:
+  0: object
+
+# Milestone 1 preprocessing & export settings
+pipeline:
+  repo: benjamintli/sku110k
+  size: 640
+  export_size: 1280
+  min_side: 2
+  seed: 42
+  max_distance: 25
+  max_shards:
+    train: null
+    val: null
+    test: null

@@ -1,0 +1,48 @@
+{
+  "_note": "Example payload format matching PredictionResponse schema (illustrative values).",
+  "event_id": "00000000-0000-0000-0000-000000000000",
+  "backend": "yolo",
+  "model_version": "sku110k_yolo_960",
+  "image_width": 1200,
+  "image_height": 900,
+  "latency_ms": 42.5,
+  "total_count": 2,
+  "counts_by_category": {
+    "object": 2
+  },
+  "low_stock_threshold": 10,
+  "is_low_stock": true,
+  "stock_status": "low",
+  "flagged_zones": ["Left", "Center", "Right"],
+  "zones": [
+    {
+      "zone_index": 0,
+      "zone_name": "Left",
+      "x_start": 0.0,
+      "x_end": 400.0,
+      "count": 2,
+      "is_low_stock": true,
+      "has_empty_gap": true,
+      "max_gap_ratio": 0.25
+    }
+  ],
+  "confidence_stats": {
+    "mean": 0.84,
+    "min": 0.79,
+    "max": 0.89,
+    "uncertain_count": 0,
+    "uncertain_share": 0.0
+  },
+  "detections": [
+    {
+      "x1": 40.0,
+      "y1": 120.0,
+      "x2": 110.0,
+      "y2": 260.0,
+      "confidence": 0.89,
+      "class_id": 0,
+      "label": "object"
+    }
+  ],
+  "queued_for_review": false
+}

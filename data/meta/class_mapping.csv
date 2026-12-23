@@ -1,0 +1,3 @@
+dataset label,meaning,YOLO id,Faster R-CNN id
+object,any visible product on the shelf,0,1
+-,background,not used,0
