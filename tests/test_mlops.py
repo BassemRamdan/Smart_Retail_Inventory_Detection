@@ -8,15 +8,21 @@ from pathlib import Path
 import pytest
 
 from src.mlops.tracking import log_training_run, register_model_version, rollback_active_version
+from src.models.train_yolo import sanitize_mlflow_metrics
 
 
 def test_log_training_run_with_local_file_uri(tmp_path: Path) -> None:
+    metrics = sanitize_mlflow_metrics(
+        {"metrics/precision(B)": 0.88, "metrics/mAP50-95(B)": 0.51, "bad_nan": float("nan")}
+    )
+    assert "metrics/precision_B_" in metrics
+    assert "bad_nan" not in metrics
     run_id = log_training_run(
         tracking_uri=f"file:{(tmp_path / 'mlruns').as_posix()}",
         experiment_name="unit-test-exp",
         run_name="smoke",
         params={"imgsz": 640},
-        metrics={"map_50": 0.75},
+        metrics=metrics,
     )
     assert isinstance(run_id, str) and len(run_id) > 0
 

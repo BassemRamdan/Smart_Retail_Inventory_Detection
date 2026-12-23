@@ -3,12 +3,27 @@
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 from pathlib import Path
+
+from typing import Any
 
 import yaml
 
 from src.mlops.tracking import log_training_run, register_model_version
+
+
+def sanitize_mlflow_metrics(raw_metrics: dict[str, Any]) -> dict[str, float]:
+    """Replace characters disallowed by MLflow metric names (such as parentheses)."""
+    cleaned: dict[str, float] = {}
+    for k, v in raw_metrics.items():
+        if isinstance(v, (int, float)):
+            val = float(v)
+            if val == val:  # filter NaN
+                safe_key = re.sub(r"[^a-zA-Z0-9_.\- /:]", "_", str(k).strip())
+                cleaned[safe_key] = val
+    return cleaned
 
 
 def train_yolo(
@@ -59,11 +74,7 @@ def train_yolo(
     if best_pt.exists():
         shutil.copy2(best_pt, dest_pt)
 
-    metrics = {
-        k: float(v)
-        for k, v in getattr(results, "results_dict", {}).items()
-        if isinstance(v, (int, float))
-    }
+    metrics = sanitize_mlflow_metrics(getattr(results, "results_dict", {}))
     params = {
         "backend": "yolo",
         "base_weights": weights,
