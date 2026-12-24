@@ -93,7 +93,7 @@ While all **Shard-0 baseline experiments** above are complete and verified on th
 | Experiment Tier | Dataset Scope (`train / val / test`) | Training / Resume Config | Validation Status | Held-Out Test Status |
 | --- | --- | --- | --- | --- |
 | **Shard-0 Baseline (RTX 4060)** | `433 / 294 / 420` (`1,147` imgs) | Complete (`local_tuned_yolo11s_960`) | **Complete** (`F1@0.5 = 0.8471`, `MAE = 16.98`) | **Complete** (`mAP@0.5 = 0.8098`, `MAE = 17.22`) |
-| **Full-Dataset Run (28 Shards)** | `8,219 / 588 / 2,936` raw (`11,743` imgs) | Resumable `YOLO11s @ 960` (`save_period=2`, Drive atomic sync) | **Pending Colab GPU Execution** *(prior partial run reached Epoch 15/50 `val mAP@0.5 = 0.920` before T4 disconnect)* | **Pending Colab GPU Execution** *(strictly locked after validation)* |
+| **Full-Dataset Run (28 Shards)** | `8,210 / 587 / 2,935` clean (`11,743` raw, `1,729,257` boxes) | **Phase 1 Complete & Cached on Drive (`5.6 GB`, `TRAIN_MAX_DET=900`)**; Training blocked by Colab T4 GPU usage limit (`HTTP 400`) | **Pending Colab GPU Allocation** *(Phases 2–3 ready once GPU unlocks)* | **Pending Colab GPU Allocation** *(strictly locked after validation)* |
 
 ### Colab & Model Download Instructions
 1. Open [`notebooks/04_full_dataset_colab.ipynb`](notebooks/04_full_dataset_colab.ipynb) in Google Colab with a **T4 / L4 / A100 GPU**, mount Google Drive, and run Cells 1–8 sequentially (see [`docs/07_full_dataset_colab_guide.md`](docs/07_full_dataset_colab_guide.md)).

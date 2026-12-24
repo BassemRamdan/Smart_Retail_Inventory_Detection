@@ -72,8 +72,8 @@ Charts generated in [`data/meta/figures/model_comparison.png`](../data/meta/figu
 | Split Tier | Dataset Coverage | Model & Settings | Validation Loss / mAP / MAE | Held-Out Test Metrics |
 | --- | --- | --- | --- | --- |
 | **Shard-0 Baseline (Verified)** | `433 / 294 / 420` imgs | `YOLO11s @ 960` (`max_det=600`, `conf=0.25`, `iou=0.40`) | `val F1@0.5 = 0.8471`, `MAE = 16.98` | `mAP@0.5 = 0.8098`, `MAE = 17.22`, `RMSE = 30.30` |
-| **Full-Dataset Validation (`val`)** | `~588` raw `val` imgs | `YOLO11s @ 960` (`configs/train_full.yaml`, `--val-only --study-max-det`) | *Pending GPU Execution* *(earlier uninterrupted T4 epoch 15 reached `val mAP@0.5=0.920` before disconnect)* | *(Never used for tuning)* |
-| **Full-Dataset Final Held-Out Test (`test`)** | `2,936` official `test` imgs | Locked `(conf, iou, max_det)` from Validation | — | *Pending one-shot GPU execution after validation locks* |
+| **Full-Dataset Validation (`val`)** | `587` clean `val` imgs (`588` raw) | `YOLO11s @ 960` (`configs/train_full.yaml`, `TRAIN_MAX_DET=900`, `--val-only --study-max-det`) | *Phase 1 Data Verified & Cached (`max GT=718`, `p99=412.2`); Training/Val Blocked on Colab T4 GPU Usage Limit* | *(Never used for tuning)* |
+| **Full-Dataset Final Held-Out Test (`test`)** | `2,935` decoded `test` imgs (`2,936` raw) | Locked `(conf, iou, max_det)` from Validation | — | *Pending one-shot GPU execution after validation locks* |
 
 ### Full-Dataset Evaluation Upgrades Implemented (`src/evaluation/`)
 1. **Unclipped Raw Collection & `max_det` Investigation:** [`investigate_max_det`](../src/evaluation/threshold_tuning.py) tests candidate `max_det` values derived from empirical `train/val` GT percentiles (`derive_candidate_max_det_values`) and logs truncation rate (`pred == cap`), crowded recall, and MAE before selecting `max_det` on `val` only.

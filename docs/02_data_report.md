@@ -90,7 +90,25 @@ Live inspection of Hugging Face `benjamintli/sku110k` confirms **28 Parquet shar
 - `validation` (`val`): `2` shards (`592.9 MB`, `588` raw images)
 - `test`: `7` shards (`2,922.9 MB`, `2,936` raw images)
 
-Improvements added in [`src/data/export_sku110k.py`](../src/data/export_sku110k.py) and [`src/data/eda.py`](../src/data/eda.py) for full-scale execution in [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb) (`configs/data_full.yaml`):
+Improvements added in [`src/data/export_sku110k.py`](../src/data/export_sku110k.py), [`src/data/leakage_check.py`](../src/data/leakage_check.py), and [`src/data/eda.py`](../src/data/eda.py) for full-scale execution in [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb) (`configs/data_full.yaml`):
 1. **Strict Shard CSV/NPY Filtering:** Uses regex matching `^(train|val|test)_\d+\.(csv|npy)$` so `class_mapping.csv` and `near_duplicate_pairs.csv` never contaminate quality checks.
 2. **Exact Bounding-Box Deduplication:** Removes identical duplicate raw `(x, y, w, h)` boxes and post-letterbox YOLO duplicates deterministically while logging `duplicate_boxes` vs `duplicate_boxes_removed`.
-3. **Complete Integrity Report & Object-Count Quantiles:** Outputs `dataset_integrity_report.json` with `missing_images`, `damaged_images`, `invalid_annotations`, cross-split leakage counts, and per-split `min / median / mean / p95 / p99 / max` GT object-count statistics to empirically inform `max_det` before training (`full_dataset` metrics populated once Colab run completes).
+3. **Disk-Verified Integrity & Object-Count Quantiles:** Outputs `dataset_integrity_report.json` with `parquet_records`, `damaged_images`, `missing_images`, `invalid_annotations`, `verified_images`, `verified_annotations`, cross-split leakage counts (`annotations_used`), and per-split `min / median / mean / p95 / p99 / max` GT object-count statistics to empirically inform `max_det` before training.
+
+### 6.1 Executed Full-Dataset Verification Results (Colab Phase 1 Complete)
+Executed end-to-end across all **28 Hugging Face shards** (`commit c1a338d`) with **28/28 `.tar` shard archives (`5.6 GB`)** and all reports/plots cached to Google Drive (`Smart_Retail_Inventory_Detection_Full/meta/`):
+
+| Split | Parquet Records | Damaged | Verified Images | Verified Annotations | Duplicate Boxes Removed | Removed for Leakage | Clean `used` Images | Clean `annotations_used` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `train` | 8,219 | 4 | 8,215 | 1,207,812 | 3 | 5 | **8,210** | **1,206,986** |
+| `val` | 588 | 0 | 588 | 90,968 | 0 | 1 | **587** | **90,852** |
+| `test` | 2,936 | 1 | 2,935 | 431,419 | 0 | 0 | **2,935** | **431,419** |
+| **Total** | **11,743** | **5** | **11,738** | **1,730,199** | **3** | **6** | **11,732** | **1,729,257** |
+
+- **Disk Consistency & Leakage Check:** `missing_images = 0` and `invalid_annotations = 0` across all splits. 256-bit dHash (`MAX_DISTANCE = 25`) identified `6` cross-split pairs (`train` vs `test`: `4`, `train` vs `val`: `1`, `val` vs `test`: `1`); `5` images were removed from `train` and `1` from `val`, leaving all `2,935` decoded `test` images untouched (`70.0% / 5.0% / 25.0%` used share).
+- **GT Object Counts Per Image (`object_count_distribution`):**
+  - `train`: min `1`, median `138.0`, mean `147.0`, p95 `223.3`, p99 `301.7`, max **`576`** (`gt_over_300: 83`, `gt_over_500: 6`).
+  - `val`: min `40`, median `139.0`, mean `154.7`, p95 `231.3`, p99 `412.2`, max **`718`** (`gt_over_300: 15`, `gt_over_500: 4`, `gt_over_600: 1`, `gt_over_700: 1`).
+  - `test`: min `20`, median `137.0`, mean `147.0`, p95 `220.3`, p99 `300.6`, max **`533`** (`gt_over_300: 30`, `gt_over_500: 1`).
+  - Derived training validation ceiling from `train`/`val` only: **`TRAIN_MAX_DET = 900`**.
+- **Object Size Distribution (scaled to `640×640`):** `71.0% / 74.1% / 71.5%` small (`<32px`), `29.0% / 25.9% / 28.5%` medium (`32–96px`), and `0.0%` large (`>=96px`) across `train / val / test` (median side `26.6 / 25.7 / 26.5 px`), confirming dense small-object dominance across the complete dataset.

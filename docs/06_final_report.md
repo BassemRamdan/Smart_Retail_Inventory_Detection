@@ -29,9 +29,9 @@ All candidate models were trained and evaluated strictly with validation-only `(
 | YOLO11n Baseline (`640`) | `(0.25, 0.40)` | `0.7374` | `0.4144` | `0.8064 / 0.7714` | `17.84` | `31.01` | `11.78%` |
 | **YOLO11s Tuned (`960`, Promoted)** | **`(0.25, 0.40)`** | **`0.8098`** | **`0.4946`** | **`0.8524 / 0.8360`** | **`17.22`** | **`30.30`** | **`11.71%`** |
 
-- **Full-Dataset Experiment Tier (28 Shards · Pending Colab GPU Execution):**
-  - Pipeline infrastructure (`configs/data_full.yaml`, `configs/train_full.yaml`, [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb), [`docs/07_full_dataset_colab_guide.md`](07_full_dataset_colab_guide.md)) is ready with Google Drive shard caching, atomic `last.pt` resume (`tests/test_training_resume.py` verified on CPU), data-driven `max_det` study, small/medium/large detection breakdown, and strict separation between `val` and untouched `2,936`-image `test`.
-  - Earlier partial `02_train_and_tune.ipynb` Colab run reached **`val mAP@0.5 = 0.920` (`mAP@0.5:0.95 = 0.578`) at Epoch 15/50** before free T4 timeout; full-dataset final validation and held-out test evaluations await Colab GPU execution without altering Shard-0 baselines.
+- **Full-Dataset Experiment Tier (28 Shards · Phase 1 Verified; GPU Training Blocked by Colab Usage Limit):**
+  - **Phase 1 Completed & Persisted on Drive:** All `28` Parquet shards (`11,743` Parquet records -> `11,738` verified images -> `8,210 train / 587 val / 2,935 test` leakage-free images, `1,729,257` annotations, `0` missing images, `0` invalid annotations, `3` duplicate boxes removed, `6` cross-split dHash pairs removed) and `TRAIN_MAX_DET=900` (`max val GT=718`, `p99=412.2`) are cached in `Smart_Retail_Inventory_Detection_Full` (`5.6 GB`, `28` shard `.tar` archives) with full EDA figures and reports.
+  - **Phases 2–5 Pending Colab GPU Quota:** GPU runtime allocation failed twice in Colab (`Cannot connect to GPU backend: usage limits in Colab`, `POST CreateAssignment -> HTTP 400`, zero active sessions). Once GPU access resets, running Cells 2–10 restores all 28 shards from Drive and launches resumable `YOLO11s @ 960` training without re-downloading Hugging Face data. Shard-0 baselines above remain completely separated and untouched.
 
 ---
 
