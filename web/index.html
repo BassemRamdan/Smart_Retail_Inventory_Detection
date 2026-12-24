@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Reddit+Sans:wght@400;600&family=Spline+Sans+Mono:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles/tokens.css" />
@@ -20,32 +20,40 @@
     <div id="mobile-backdrop" class="backdrop-scrim" hidden></div>
 
     <div class="app-layout">
-      <!-- Option A Persistent Left Rail -->
+      <!-- Selected Direction A: Midnight Navy Persistent Left Rail -->
       <aside id="nav-rail" class="nav-rail" data-mobile-open="false" aria-label="Primary sections">
         <div class="rail-top">
-          <div class="brand-lockup">
-            <div class="brand-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 7V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-2" />
-                <line x1="7" y1="8" x2="7" y2="16" />
-                <line x1="12" y1="8" x2="12" y2="16" />
-                <line x1="17" y1="8" x2="17" y2="16" />
-              </svg>
+          <div class="brand-lockup" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 0.625rem;">
+              <div class="brand-badge" aria-hidden="true">
+                <svg class="lucide-icon" viewBox="0 0 24 24">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                  <path d="M8 7v10" />
+                  <path d="M12 7v10" />
+                  <path d="M16 7v10" />
+                </svg>
+              </div>
+              <div>
+                <p class="brand-title">Retail Vision</p>
+                <p class="brand-sub">Shelf Analytics</p>
+              </div>
             </div>
-            <div>
-              <p class="brand-title">Retail Vision</p>
-              <p class="brand-sub">Shelf Audit Platform</p>
-            </div>
+            <button id="mobile-close-btn" type="button" class="btn-ghost btn-sm mobile-drawer-close" aria-label="Close navigation menu" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #ffffff;">
+              <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+            </button>
           </div>
 
           <nav class="rail-nav" aria-label="Sections">
             <button type="button" class="nav-btn" data-nav="overview" aria-current="page">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect width="7" height="9" x="3" y="3" rx="1" />
+                  <rect width="7" height="5" x="14" y="3" rx="1" />
+                  <rect width="7" height="9" x="14" y="12" rx="1" />
+                  <rect width="7" height="5" x="3" y="16" rx="1" />
                 </svg>
                 <span>Overview</span>
               </span>
@@ -53,9 +61,12 @@
 
             <button type="button" class="nav-btn" data-nav="analysis">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
-                  <rect x="7" y="7" width="10" height="10" rx="1" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
                 </svg>
                 <span>Image Analysis</span>
               </span>
@@ -63,10 +74,10 @@
 
             <button type="button" class="nav-btn" data-nav="zones">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="1" />
-                  <line x1="9" y1="3" x2="9" y2="21" />
-                  <line x1="15" y1="3" x2="15" y2="21" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <path d="M9 3v18" />
+                  <path d="M15 3v18" />
                 </svg>
                 <span>Shelf Zone Analysis</span>
               </span>
@@ -74,21 +85,22 @@
 
             <button type="button" class="nav-btn" data-nav="alerts">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-                  <line x1="12" y1="9" x2="12" y2="13" />
-                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
                 </svg>
                 <span>Low-Stock Alerts</span>
               </span>
-              <span id="nav-alerts-badge" class="badge" data-state="low" hidden>0</span>
+              <span id="nav-alerts-badge" class="rail-count-pill" hidden>0</span>
             </button>
 
             <button type="button" class="nav-btn" data-nav="history">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <polyline points="12 7 12 12 15 15" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M12 7v5l4 2" />
                 </svg>
                 <span>Analysis History</span>
               </span>
@@ -96,10 +108,13 @@
 
             <button type="button" class="nav-btn" data-nav="model">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-                  <path d="m2 17 10 5 10-5" />
-                  <path d="m2 12 10 5 10-5" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect width="16" height="16" x="4" y="4" rx="2" />
+                  <rect width="6" height="6" x="9" y="9" rx="1" />
+                  <path d="M15 2v2" /><path d="M15 20v2" />
+                  <path d="M2 15h2" /><path d="M2 9h2" />
+                  <path d="M20 15h2" /><path d="M20 9h2" />
+                  <path d="M9 2v2" /><path d="M9 20v2" />
                 </svg>
                 <span>Model Information</span>
               </span>
@@ -107,9 +122,8 @@
 
             <button type="button" class="nav-btn" data-nav="monitoring">
               <span class="nav-btn-left">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M3 3v18h18" />
-                  <path d="m7 14 4-4 4 3 5-6" />
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
                 </svg>
                 <span>System Monitoring</span>
               </span>
@@ -123,7 +137,7 @@
             <div id="rail-health-badge"><span class="badge" data-state="neutral">Checking</span></div>
           </div>
           <p id="rail-model-meta" class="mono-sm">Loading checkpoint…</p>
-          <p class="scope-note">Visible products in uploaded shelf photos only — not warehouse inventory or SKU-level counts.</p>
+          <p class="scope-note">Visible shelf items in uploaded photos only — not back-room inventory or brand SKUs.</p>
         </footer>
       </aside>
 
@@ -132,7 +146,8 @@
         <header class="topbar">
           <div class="topbar-left">
             <button id="mobile-menu-btn" type="button" class="btn-ghost btn-sm mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false">
-              Menu
+              <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
+              <span>Menu</span>
             </button>
             <h1 id="topbar-view-title" class="topbar-title">Overview</h1>
             <div id="api-health-badge"><span class="badge" data-state="neutral">Checking</span></div>
@@ -140,10 +155,23 @@
 
           <div class="topbar-right">
             <button id="theme-toggle-btn" type="button" class="btn-ghost btn-sm" aria-pressed="false" aria-label="Switch color theme">
+              <svg id="theme-icon" class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" /><path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" /><path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+              </svg>
               <span id="theme-label">Light</span>
             </button>
-            <a href="/docs" class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">REST API Docs</a>
-            <button id="topbar-new-btn" type="button" class="btn-primary btn-sm">Analyze Photo</button>
+            <a href="/docs" class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">
+              <span>REST API Docs</span>
+              <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 13px; height: 13px;"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+            </a>
+            <button id="topbar-new-btn" type="button" class="btn-primary btn-sm">
+              <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+              <span>Analyze Photo</span>
+            </button>
           </div>
         </header>
 
@@ -164,7 +192,7 @@
             <div class="section-head">
               <div>
                 <h2 id="ov-heading">Operational Overview</h2>
-                <p class="section-desc">Live visible-item detections, zone occupancy, low-stock flags, and active model status from backend telemetry.</p>
+                <p class="section-desc">Visible shelf product detections, zone occupancy, low-stock flags, and active model telemetry from persisted runs.</p>
               </div>
               <div class="viewer-tool-group">
                 <button id="ov-open-alerts-btn" type="button" class="btn-secondary btn-sm">View Alerts</button>
@@ -174,32 +202,68 @@
 
             <div class="kpi-grid">
               <article class="kpi-card">
-                <span class="kpi-label">Detected Products</span>
+                <div class="kpi-head">
+                  <span class="kpi-label">Detected Products</span>
+                  <svg class="lucide-icon kpi-icon-cobalt" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.27 9 5.15" /><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+                </div>
                 <div class="kpi-row">
                   <strong id="ov-total-products" class="kpi-val">—</strong>
                   <span id="ov-total-sub" class="scope-note">visible items</span>
                 </div>
               </article>
+
               <article class="kpi-card">
-                <span class="kpi-label">Occupied Shelf Zones</span>
+                <div class="kpi-head">
+                  <span class="kpi-label">Occupied Shelf Zones</span>
+                  <svg class="lucide-icon kpi-icon-cobalt" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="M15 3v18" /></svg>
+                </div>
                 <div class="kpi-row">
                   <strong id="ov-occupied-zones" class="kpi-val">—</strong>
                   <span id="ov-zones-badge"><span class="badge" data-state="neutral">READY</span></span>
                 </div>
               </article>
+
               <article class="kpi-card">
-                <span class="kpi-label">Low-Stock Alerts</span>
+                <div class="kpi-head">
+                  <span class="kpi-label">Low-Stock Alerts</span>
+                  <svg class="lucide-icon kpi-icon-tangerine" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
+                </div>
                 <div class="kpi-row">
                   <strong id="ov-alerts-count" class="kpi-val">0</strong>
                   <span id="ov-alerts-sub" class="scope-note">recorded events</span>
                 </div>
               </article>
+
               <article class="kpi-card">
-                <span class="kpi-label">Inference Latency</span>
+                <div class="kpi-head">
+                  <span class="kpi-label">Inference Latency</span>
+                  <svg class="lucide-icon kpi-icon-cobalt" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg>
+                </div>
                 <div class="kpi-row">
                   <strong id="ov-latency" class="kpi-val">—</strong>
                   <span id="ov-model-sub" class="mono-sm">—</span>
                 </div>
+              </article>
+            </div>
+
+            <div class="split-two">
+              <article class="card">
+                <header class="card-header">
+                  <h3>Inspection Count &amp; Confidence Trend</h3>
+                  <div class="chart-legend">
+                    <span class="chart-legend-item"><i class="legend-pip pip-cobalt"></i>Visible Items</span>
+                    <span class="chart-legend-item"><i class="legend-pip pip-tangerine"></i>Mean Conf % / Flagged</span>
+                  </div>
+                </header>
+                <div id="ov-trend-chart" class="chart-host"></div>
+              </article>
+
+              <article class="card">
+                <header class="card-header">
+                  <h3>Active Model &amp; Registry</h3>
+                  <span class="mono-sm">configs/inference.yaml</span>
+                </header>
+                <div id="ov-model-summary"></div>
               </article>
             </div>
 
@@ -214,30 +278,25 @@
 
               <article class="card">
                 <header class="card-header">
-                  <h3>Active Model Information</h3>
-                  <span class="mono-sm">configs/inference.yaml</span>
+                  <h3>Recent Prediction Activity</h3>
+                  <span class="scope-note">Persisted backend history</span>
                 </header>
-                <div id="ov-model-summary"></div>
+                <div id="ov-activity-list"></div>
               </article>
             </div>
-
-            <article class="card">
-              <header class="card-header">
-                <h3>Recent Prediction Activity</h3>
-                <span class="scope-note">Persisted backend history</span>
-              </header>
-              <div id="ov-activity-list"></div>
-            </article>
           </section>
 
           <!-- 2. IMAGE ANALYSIS -->
           <section id="view-analysis" class="view-section" aria-labelledby="an-heading" hidden>
             <div class="section-head">
               <div>
-                <h2 id="an-heading">Image Analysis</h2>
-                <p class="section-desc">Drag and drop a shelf photo, configure detection thresholds, and compare Original vs Annotated Predictions side by side.</p>
+                <h2 id="an-heading">Image Analysis Workspace</h2>
+                <p class="section-desc">Upload a shelf photo, configure detection parameters, and inspect Original vs. Annotated bounding boxes side by side.</p>
               </div>
-              <button id="download-annotated-btn" type="button" class="btn-secondary btn-sm">Download Annotated PNG</button>
+              <button id="download-annotated-btn" type="button" class="btn-secondary btn-sm">
+                <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
+                <span>Download Annotated PNG</span>
+              </button>
             </div>
 
             <article class="card">
@@ -246,7 +305,7 @@
                   <div class="field">
                     <label for="photo-input">Shelf photo (JPEG / PNG / WEBP)</label>
                     <label id="dropzone" for="photo-input" class="dropzone" tabindex="0">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <svg class="lucide-icon kpi-icon-cobalt" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
@@ -260,9 +319,9 @@
                   <div class="field">
                     <div class="field-header">
                       <label for="conf-input">Confidence</label>
-                      <output id="conf-output" class="mono-sm">0.25</output>
+                      <output id="conf-output" class="mono-sm">0.20</output>
                     </div>
-                    <input id="conf-input" name="conf_threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.25" />
+                    <input id="conf-input" name="conf_threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.20" />
                   </div>
 
                   <div class="field">
@@ -287,7 +346,7 @@
                         <option value="4">4 Zones</option>
                         <option value="5">5 Zones</option>
                       </select>
-                      <input id="max-det-input" name="max_det" class="input-ctrl mono" type="number" min="1" max="5000" value="900" aria-label="Maximum detections" />
+                      <input id="max-det-input" name="max_det" class="input-ctrl mono" type="number" min="1" max="5000" value="718" aria-label="Maximum detections" />
                     </div>
                   </div>
 
@@ -349,6 +408,7 @@
                   <button id="toggle-boxes-btn" type="button" class="toggle-pill" aria-pressed="true">Boxes</button>
                   <button id="toggle-scores-btn" type="button" class="toggle-pill" aria-pressed="false">Scores</button>
                   <button id="toggle-zones-btn" type="button" class="toggle-pill" aria-pressed="true">Zone Lines</button>
+                  <span id="hover-box-readout" class="mono-sm" aria-live="polite">Hover detected box to inspect</span>
                 </div>
                 <div class="viewer-tool-group" role="group" aria-label="Image zoom controls">
                   <button type="button" class="btn-ghost btn-sm" data-zoom="100" aria-pressed="true">100%</button>
@@ -373,7 +433,7 @@
 
                 <div class="comparison-pane">
                   <div class="field-header">
-                    <span class="kpi-label">Predicted Bounding Boxes &amp; Zones</span>
+                    <span class="kpi-label">Predictions &amp; Zones</span>
                     <span id="annotated-meta" class="mono-sm">Zoom 100%</span>
                   </div>
                   <div id="annotated-frame" class="canvas-scroll-frame">
@@ -386,7 +446,7 @@
               <div class="viewer-legend">
                 <div class="legend-items">
                   <span class="legend-dot"><i class="swatch swatch-box"></i>Predicted Product Box</span>
-                  <span class="legend-dot"><i class="swatch swatch-gap"></i>Empty Gap (&ge;20% width)</span>
+                  <span class="legend-dot"><i class="swatch swatch-gap"></i>Empty Gap / Low-Stock Accent</span>
                   <span class="legend-dot"><i class="swatch swatch-zone"></i>Horizontal Zone Divider</span>
                 </div>
                 <span class="scope-note">Visible products in photo only</span>
@@ -410,16 +470,27 @@
             <div class="section-head">
               <div>
                 <h2 id="zn-heading">Shelf Zone Analysis</h2>
-                <p class="section-desc">Left, Center, and Right zone visibility counts vs. store-configured thresholds.</p>
+                <p class="section-desc">Left, Center, and Right zone visibility counts vs. store-configured thresholds and horizontal gaps.</p>
               </div>
-              <span id="zones-thresh-meta" class="badge" data-state="neutral">Threshold: 10</span>
+              <span id="zones-thresh-meta" class="badge" data-state="accent">Threshold: 10</span>
             </div>
 
-            <div class="alert-banner" data-state="neutral">
-              <span>Scope Clarification: Zone counts estimate <strong>visible products in the uploaded photo only</strong>—they do not represent back-room warehouse inventory or brand-level SKUs.</span>
+            <div class="alert-banner" data-state="accent">
+              <span>Scope Clarification: Zone counts estimate <strong>visible products in the uploaded photo only</strong>—they do not represent back-room warehouse inventory or individual SKUs.</span>
             </div>
 
             <div id="zones-cards-grid" class="cards-three"></div>
+
+            <article class="card">
+              <header class="card-header">
+                <h3>Zone Occupancy &amp; Empty-Gap Chart</h3>
+                <div class="chart-legend">
+                  <span class="chart-legend-item"><i class="legend-pip pip-cobalt"></i>Visible Count (OK)</span>
+                  <span class="chart-legend-item"><i class="legend-pip pip-tangerine"></i>Flagged Zone / Empty Gap %</span>
+                </div>
+              </header>
+              <div id="zones-chart-host" class="chart-host"></div>
+            </article>
 
             <div class="split-two">
               <article class="card">
@@ -431,10 +502,10 @@
                     <thead>
                       <tr>
                         <th scope="col">Zone</th>
-                        <th scope="col">Visible Count</th>
-                        <th scope="col">Threshold</th>
+                        <th scope="col" style="text-align: end;">Visible Count</th>
+                        <th scope="col" style="text-align: end;">Min Threshold</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Empty Gap %</th>
+                        <th scope="col" style="text-align: end;">Empty Gap %</th>
                       </tr>
                     </thead>
                     <tbody id="zones-detail-tbody"></tbody>
@@ -462,7 +533,7 @@
                 <label for="alerts-quick-threshold" class="scope-note">Threshold:</label>
                 <input id="alerts-quick-threshold" class="input-ctrl mono" style="inline-size: 90px;" type="number" min="0" max="5000" value="10" />
                 <button id="alerts-apply-threshold-btn" type="button" class="btn-secondary btn-sm">Apply</button>
-                <select id="alerts-severity-filter" class="input-ctrl" style="inline-size: 140px;" aria-label="Filter alerts by severity">
+                <select id="alerts-severity-filter" class="input-ctrl" style="inline-size: 145px;" aria-label="Filter alerts by severity">
                   <option value="all" selected>All Severities</option>
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -478,8 +549,8 @@
                   <thead>
                     <tr>
                       <th scope="col">Zone</th>
-                      <th scope="col">Detected</th>
-                      <th scope="col">Threshold</th>
+                      <th scope="col" style="text-align: end;">Detected</th>
+                      <th scope="col" style="text-align: end;">Threshold</th>
                       <th scope="col">Severity</th>
                       <th scope="col">Condition</th>
                       <th scope="col">Timestamp</th>
@@ -509,7 +580,7 @@
                     <tr>
                       <th scope="col">Timestamp</th>
                       <th scope="col">Image</th>
-                      <th scope="col">Total Items</th>
+                      <th scope="col" style="text-align: end;">Total Items</th>
                       <th scope="col">Zone Counts</th>
                       <th scope="col">Status</th>
                       <th scope="col">Model &amp; Latency</th>
@@ -527,11 +598,22 @@
             <div class="section-head">
               <div>
                 <h2 id="md-heading">Model Information</h2>
-                <p class="section-desc">Active runtime detector checkpoint, registry state, and separated Validation vs. Held-Out Test benchmarks.</p>
+                <p class="section-desc">Active runtime detector checkpoint, registry state, and strictly separated Validation vs. Held-Out Test benchmarks.</p>
               </div>
             </div>
 
             <div id="model-specs-cards" class="kpi-grid"></div>
+
+            <article class="card">
+              <header class="card-header">
+                <h3>Separated Benchmark Comparison (mAP@0.5 vs mAP@0.5:0.95)</h3>
+                <div class="chart-legend">
+                  <span class="chart-legend-item"><i class="legend-pip pip-cobalt"></i>mAP@0.50</span>
+                  <span class="chart-legend-item"><i class="legend-pip pip-tangerine"></i>mAP@0.50:0.95</span>
+                </div>
+              </header>
+              <div id="model-benchmark-chart" class="chart-host"></div>
+            </article>
 
             <div class="equal-two">
               <article class="card">
@@ -549,7 +631,7 @@
               <article class="card">
                 <header class="card-header">
                   <h3>Full-Dataset Locked Held-Out Test Metrics</h3>
-                  <span class="badge" data-state="neutral">One-Shot Test</span>
+                  <span class="badge" data-state="accent">One-Shot Test</span>
                 </header>
                 <div class="table-wrapper">
                   <table>
@@ -583,7 +665,7 @@
                       <tr>
                         <th scope="col">Version ID</th>
                         <th scope="col">Backend</th>
-                        <th scope="col">Val mAP@0.5</th>
+                        <th scope="col" style="text-align: end;">Eval Reference</th>
                         <th scope="col">State</th>
                       </tr>
                     </thead>
@@ -599,22 +681,35 @@
             <div class="section-head">
               <div>
                 <h2 id="mn-heading">System Monitoring &amp; MLOps</h2>
-                <p class="section-desc">Live inference latency percentiles, image brightness &amp; confidence drift, uncertain review queue, and auditor count feedback.</p>
+                <p class="section-desc">Live inference latency percentiles, image brightness &amp; confidence drift, uncertain review queue, and auditor feedback.</p>
               </div>
               <button id="mon-refresh-btn" type="button" class="btn-secondary btn-sm">Refresh Telemetry</button>
             </div>
 
             <div id="mon-stats-grid" class="cards-three"></div>
 
-            <article class="card">
-              <header class="card-header">
-                <h3>Drift Detection Status</h3>
-                <span id="mon-drift-badge"><span class="badge" data-state="neutral">NO DATA</span></span>
-              </header>
-              <div class="card-pad">
-                <p id="mon-drift-desc" class="scope-note">Loading drift checks…</p>
-              </div>
-            </article>
+            <div class="split-two">
+              <article class="card">
+                <header class="card-header">
+                  <h3>Inference Latency Telemetry</h3>
+                  <div class="chart-legend">
+                    <span class="chart-legend-item"><i class="legend-pip pip-cobalt"></i>Latency (ms)</span>
+                    <span class="chart-legend-item"><i class="legend-pip pip-tangerine"></i>Warm/Cold Spike</span>
+                  </div>
+                </header>
+                <div id="mon-latency-chart" class="chart-host"></div>
+              </article>
+
+              <article class="card">
+                <header class="card-header">
+                  <h3>Drift Detection Status</h3>
+                  <span id="mon-drift-badge"><span class="badge" data-state="neutral">NO DATA</span></span>
+                </header>
+                <div class="card-pad">
+                  <p id="mon-drift-desc" class="scope-note">Loading drift checks…</p>
+                </div>
+              </article>
+            </div>
 
             <div class="split-two">
               <article class="card">
@@ -626,8 +721,8 @@
                     <thead>
                       <tr>
                         <th scope="col">Image</th>
-                        <th scope="col">Count</th>
-                        <th scope="col">Uncertain Share</th>
+                        <th scope="col" style="text-align: end;">Count</th>
+                        <th scope="col" style="text-align: end;">Uncertain Share</th>
                         <th scope="col">Status</th>
                         <th scope="col">Event ID</th>
                       </tr>

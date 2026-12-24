@@ -1,9 +1,10 @@
 /**
- * 6. Model Information View — active architecture, checkpoint info, Validation vs Test separation.
+ * 6. Model Information View — active architecture, checkpoint metadata, Validation vs Test benchmark chart & tables.
  */
 
 import { getState } from "../state/store.js";
 import { makeStatusBadge } from "../components/zoneTable.js";
+import { renderModelBenchmarkChart } from "../components/charts.js";
 
 function renderMetricsRows(tbody, pairs) {
   tbody.replaceChildren();
@@ -32,6 +33,7 @@ function renderMetricsRows(tbody, pairs) {
 
 export function initModelView() {
   const specsEl = document.getElementById("model-specs-cards");
+  const benchmarkChartEl = document.getElementById("model-benchmark-chart");
   const fullValTbody = document.getElementById("model-full-val-tbody");
   const fullTestTbody = document.getElementById("model-full-test-tbody");
   const shard0Tbody = document.getElementById("model-shard0-tbody");
@@ -68,6 +70,10 @@ export function initModelView() {
       note.textContent = sub;
       card.append(lbl, val, note);
       specsEl.appendChild(card);
+    }
+
+    if (benchmarkChartEl) {
+      renderModelBenchmarkChart(benchmarkChartEl, info.evaluations);
     }
 
     const fullVal = info.evaluations?.full_dataset?.validation;
@@ -116,7 +122,6 @@ export function initModelView() {
       renderMetricsRows(shard0Tbody, null);
     }
 
-    // Registry versions table
     regTbody.replaceChildren();
     const versions = info.registry?.versions || [];
     if (versions.length === 0) {
@@ -138,8 +143,16 @@ export function initModelView() {
         tdBk.textContent = v.backend;
         const tdMap = document.createElement("td");
         tdMap.className = "num-cell";
-        const m50 = v.metrics?.["metrics/mAP50_B_"] ?? v.metrics?.["val_map_50"];
-        tdMap.textContent = m50 !== undefined ? Number(m50).toFixed(4) : "—";
+        tdMap.style.textAlign = "end";
+        const testM50 = v.metrics?.["test_map_50"];
+        const rawValM50 = v.metrics?.["metrics/mAP50_B_"] ?? v.metrics?.["val_map_50"];
+        if (testM50 !== undefined) {
+          tdMap.textContent = `${Number(testM50).toFixed(4)} test`;
+        } else if (rawValM50 !== undefined) {
+          tdMap.textContent = `${Number(rawValM50).toFixed(4)} val`;
+        } else {
+          tdMap.textContent = "—";
+        }
         const tdState = document.createElement("td");
         tdState.appendChild(makeStatusBadge(isActive ? "ok" : "neutral", isActive ? "ACTIVE" : "ARCHIVED"));
         tr.append(tdId, tdBk, tdMap, tdState);

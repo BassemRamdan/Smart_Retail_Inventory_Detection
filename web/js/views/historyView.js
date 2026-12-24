@@ -1,5 +1,5 @@
 /**
- * 5. Analysis History View — persisted prediction runs with Inspect action.
+ * 5. Analysis History View — persisted prediction runs with right-aligned numerics and Inspect action.
  */
 
 import { formatUtcTimestamp, getState } from "../state/store.js";
@@ -40,6 +40,7 @@ export function initHistoryView({ onInspectHistory, onRefreshHistory }) {
 
       const tdCount = document.createElement("td");
       tdCount.className = "num-cell";
+      tdCount.style.textAlign = "end";
       tdCount.textContent = String(item.total_count);
 
       const tdZones = document.createElement("td");

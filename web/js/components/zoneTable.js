@@ -1,5 +1,5 @@
 /**
- * Reusable Shelf Zone cards, breakdown table, and horizontal empty-gap bars.
+ * Reusable Shelf Zone cards, breakdown table (right-aligned numeric cells), and horizontal gap bars.
  */
 
 import { computeZoneThreshold } from "../state/store.js";
@@ -85,10 +85,12 @@ export function renderZoneBreakdown(zones, lowStockThreshold, { cardsContainer, 
 
         const tdCount = document.createElement("td");
         tdCount.className = "num-cell";
+        tdCount.style.textAlign = "end";
         tdCount.textContent = String(z.count);
 
         const tdThresh = document.createElement("td");
         tdThresh.className = "num-cell";
+        tdThresh.style.textAlign = "end";
         tdThresh.textContent = String(zoneThresh);
 
         const tdStatus = document.createElement("td");
@@ -96,7 +98,8 @@ export function renderZoneBreakdown(zones, lowStockThreshold, { cardsContainer, 
 
         const tdGap = document.createElement("td");
         tdGap.className = "num-cell";
-        tdGap.textContent = `${(z.max_gap_ratio * 100).toFixed(1)}%${z.has_empty_gap ? " (Gap >= 20%)" : ""}`;
+        tdGap.style.textAlign = "end";
+        tdGap.textContent = `${(z.max_gap_ratio * 100).toFixed(1)}%${z.has_empty_gap ? " (>=20%)" : ""}`;
 
         tr.append(tdName, tdCount, tdThresh, tdStatus, tdGap);
         tbodyEl.appendChild(tr);

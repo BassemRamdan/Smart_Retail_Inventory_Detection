@@ -1,13 +1,15 @@
 /**
- * 7. System Monitoring View — API health, latency percentiles, drift status, review queue, auditor feedback.
+ * 7. System Monitoring View — API health, latency chart, percentiles, drift status, review queue, auditor feedback.
  */
 
 import { getState } from "../state/store.js";
 import { makeStatusBadge } from "../components/zoneTable.js";
 import { showToast } from "../components/toast.js";
+import { renderLatencyChart } from "../components/charts.js";
 
 export function initMonitoringView({ onRefreshMonitoring, onSubmitFeedback }) {
   const statsGrid = document.getElementById("mon-stats-grid");
+  const latencyChartHost = document.getElementById("mon-latency-chart");
   const driftBadge = document.getElementById("mon-drift-badge");
   const driftDesc = document.getElementById("mon-drift-desc");
   const reviewTbody = document.getElementById("mon-review-tbody");
@@ -19,6 +21,10 @@ export function initMonitoringView({ onRefreshMonitoring, onSubmitFeedback }) {
   const fbStatus = document.getElementById("mon-fb-status");
 
   document.getElementById("mon-refresh-btn")?.addEventListener("click", () => onRefreshMonitoring());
+
+  fbEventInput?.addEventListener("input", () => {
+    fbEventInput.dataset.userEdited = "true";
+  });
 
   feedbackForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -72,6 +78,10 @@ export function initMonitoringView({ onRefreshMonitoring, onSubmitFeedback }) {
       statsGrid.appendChild(card);
     }
 
+    if (latencyChartHost) {
+      renderLatencyChart(latencyChartHost, state.history || [], mon);
+    }
+
     const dStatus = drift.status || "no_data";
     driftBadge.replaceChildren(
       makeStatusBadge(dStatus === "healthy" ? "ok" : dStatus === "no_data" ? "neutral" : "low", dStatus.toUpperCase())
@@ -101,9 +111,11 @@ export function initMonitoringView({ onRefreshMonitoring, onSubmitFeedback }) {
         tdFile.textContent = r.filename || "upload";
         const tdCnt = document.createElement("td");
         tdCnt.className = "num-cell";
+        tdCnt.style.textAlign = "end";
         tdCnt.textContent = String(r.total_count ?? 0);
         const tdUnc = document.createElement("td");
         tdUnc.className = "num-cell";
+        tdUnc.style.textAlign = "end";
         tdUnc.textContent = `${((r.uncertain_share ?? 0) * 100).toFixed(1)}%`;
         const tdSt = document.createElement("td");
         tdSt.appendChild(makeStatusBadge(r.stock_status === "empty" ? "empty" : "low", (r.stock_status || "pending").toUpperCase()));
@@ -115,12 +127,13 @@ export function initMonitoringView({ onRefreshMonitoring, onSubmitFeedback }) {
       }
     }
 
-    // Autofill feedback form with latest analysis if empty
     const latest = state.latestResult || state.history?.[0];
-    if (latest?.event_id && !fbEventInput.value) {
+    if (latest?.event_id && fbEventInput.dataset.userEdited !== "true") {
       fbEventInput.value = latest.event_id;
       fbPredInput.value = String(latest.total_count ?? 0);
-      if (!fbTrueInput.value) fbTrueInput.value = String(latest.total_count ?? 0);
+      if (document.activeElement !== fbTrueInput) {
+        fbTrueInput.value = String(latest.total_count ?? 0);
+      }
     }
   }
 

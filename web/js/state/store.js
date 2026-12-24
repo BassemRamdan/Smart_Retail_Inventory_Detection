@@ -4,7 +4,7 @@
 
 const initialState = {
   activeView: "overview",
-  theme: "light", // primary light theme per UX specification, toggleable to dark
+  theme: "light", // primary light SaaS theme (#F8FAFC / #172B4D / #4169E1 / #F28C45)
   health: null,
   modelInfo: null,
   monitoring: null,
@@ -19,6 +19,7 @@ const initialState = {
   showScores: false,
   showZones: true,
   zoomPercent: 100,
+  highlightedBoxIndex: -1,
   isAnalyzing: false,
 };
 

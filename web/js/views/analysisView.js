@@ -1,10 +1,10 @@
 /**
- * 2. Image Analysis View — drag/drop upload, samples, threshold tuning, side-by-side viewer, zoom & PNG export.
+ * 2. Image Analysis View — drag/drop upload, samples, threshold tuning, side-by-side interactive box inspector & PNG export.
  */
 
 import { getState, setState } from "../state/store.js";
 import { fetchSampleFile, runPrediction, submitFeedback } from "../services/apiClient.js";
-import { downloadAnnotatedCanvasPng, renderComparisonCanvases } from "../components/canvasViewer.js";
+import { downloadAnnotatedCanvasPng, hitTestDetection, renderComparisonCanvases } from "../components/canvasViewer.js";
 import { makeStatusBadge } from "../components/zoneTable.js";
 import { showToast } from "../components/toast.js";
 
@@ -54,6 +54,7 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
   const toggleBoxesBtn = document.getElementById("toggle-boxes-btn");
   const toggleScoresBtn = document.getElementById("toggle-scores-btn");
   const toggleZonesBtn = document.getElementById("toggle-zones-btn");
+  const hoverReadout = document.getElementById("hover-box-readout");
   const downloadBtn = document.getElementById("download-annotated-btn");
 
   const originalFrame = document.getElementById("original-frame");
@@ -91,6 +92,7 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
       const { img, objectUrl } = await loadImageElement(file);
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = objectUrl;
+
       if (existingResult) {
         if (existingResult.low_stock_threshold !== undefined && lowStockInput) {
           lowStockInput.value = String(existingResult.low_stock_threshold);
@@ -101,6 +103,8 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
         if (formStatus) {
           formStatus.textContent = `Loaded historical audit: ${existingResult.total_count ?? 0} visible products across ${existingResult.zones?.length ?? 3} zones.`;
         }
+      } else if (formStatus) {
+        formStatus.textContent = `Ready to inspect ${label || file.name} (${img.naturalWidth} × ${img.naturalHeight} px).`;
       }
 
       setState({
@@ -109,6 +113,7 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
         loadedImage: img,
         latestResult: existingResult,
         zoomPercent: 100,
+        highlightedBoxIndex: -1,
       });
     } catch (err) {
       photoError.textContent = err.message;
@@ -138,6 +143,34 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
     if (dropped) {
       document.querySelectorAll(".sample-pill").forEach((b) => b.setAttribute("aria-pressed", "false"));
       selectLocalFile(dropped);
+    }
+  });
+
+  annotatedCanvas?.addEventListener("mousemove", (e) => {
+    const st = getState();
+    const hit = hitTestDetection(annotatedCanvas, e.clientX, e.clientY, st.latestResult);
+    const nextIdx = hit ? hit.index : -1;
+    if (hoverReadout) {
+      if (hit) {
+        const b = hit.box;
+        const w = Math.round(b.x2 - b.x1);
+        const h = Math.round(b.y2 - b.y1);
+        const cx = (b.x1 + b.x2) / 2;
+        const zone = (st.latestResult?.zones || []).find((z) => cx >= z.x_start && cx <= z.x_end);
+        hoverReadout.textContent = `Item #${hit.index + 1}: ${(b.confidence * 100).toFixed(1)}% · ${zone ? zone.zone_name : "Shelf"} · ${w}×${h}px`;
+      } else {
+        hoverReadout.textContent = "Hover detected box to inspect";
+      }
+    }
+    if (nextIdx !== st.highlightedBoxIndex) {
+      setState({ highlightedBoxIndex: nextIdx });
+    }
+  });
+
+  annotatedCanvas?.addEventListener("mouseleave", () => {
+    if (hoverReadout) hoverReadout.textContent = "Hover detected box to inspect";
+    if (getState().highlightedBoxIndex !== -1) {
+      setState({ highlightedBoxIndex: -1 });
     }
   });
 
@@ -203,7 +236,7 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
         maxDet: maxDetInput?.value,
         zoneCount: zoneInput.value,
       });
-      setState({ latestResult: res, isAnalyzing: false });
+      setState({ latestResult: res, isAnalyzing: false, highlightedBoxIndex: -1 });
       formStatus.textContent = `Complete: ${res.total_count} visible products across ${res.zones.length} zones (${res.latency_ms} ms).`;
       showToast(`Detected ${res.total_count} visible items.`, "success");
       if (onAnalysisComplete) await onAnalysisComplete(res);
@@ -275,16 +308,15 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
   function render() {
     const st = getState();
 
-    // Initialize controls from live backend inference config once
     const m = st.modelInfo?.active_model;
     if (m && !defaultsApplied) {
       defaultsApplied = true;
       lowStockInput.value = String(m.low_stock_threshold ?? 10);
-      confInput.value = String(m.conf_threshold ?? 0.25);
+      confInput.value = String(m.conf_threshold ?? 0.20);
       confOutput.textContent = Number(confInput.value).toFixed(2);
       iouInput.value = String(m.iou_threshold ?? 0.40);
       iouOutput.textContent = Number(iouInput.value).toFixed(2);
-      if (maxDetInput) maxDetInput.value = String(m.max_det ?? 900);
+      if (maxDetInput) maxDetInput.value = String(m.max_det ?? 718);
       zoneInput.value = String(m.zone_count ?? 3);
     }
 
@@ -295,7 +327,7 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
 
     originalDimsMeta.textContent = img ? `${img.naturalWidth} × ${img.naturalHeight} px` : "No photo loaded";
     annotatedMeta.textContent = res
-      ? `${res.total_count} visible items · ${(res.confidence_stats?.mean * 100 || 0).toFixed(1)}% mean conf · Zoom ${st.zoomPercent}%`
+      ? `${res.total_count} visible · ${(res.confidence_stats?.mean * 100 || 0).toFixed(1)}% conf · Zoom ${st.zoomPercent}%`
       : `Zoom ${st.zoomPercent}%`;
 
     renderComparisonCanvases({
@@ -311,6 +343,7 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
       showScores: st.showScores,
       showZones: st.showZones,
       zoomPercent: st.zoomPercent,
+      highlightedIndex: st.highlightedBoxIndex,
     });
 
     if (res) {
@@ -338,9 +371,9 @@ export function initAnalysisView({ onAnalysisComplete, onFeedbackSaved }) {
     } else {
       anCount.textContent = "—";
       anConf.textContent = "—";
-      anUncertain.textContent = "Run inference";
+      anUncertain.textContent = "mean box score";
       anLatency.textContent = "—";
-      anModelVer.textContent = m ? `${m.backend} · ${m.model_version}` : "—";
+      anModelVer.textContent = "—";
       alertBanner.hidden = true;
       fbCard.hidden = true;
     }

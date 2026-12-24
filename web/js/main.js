@@ -1,5 +1,5 @@
 /**
- * Retail Vision application entry point: wires navigation, theme, state, and real API hydration.
+ * Retail Vision application entry point: wires navigation, theme, mobile drawer, state, and real API hydration.
  */
 
 import {
@@ -17,7 +17,7 @@ import { getState, setState, subscribe } from "./state/store.js";
 import { makeStatusBadge } from "./components/zoneTable.js";
 import { showToast } from "./components/toast.js";
 import { initOverviewView } from "./views/overviewView.js";
-import { initAnalysisView, loadImageElement } from "./views/analysisView.js";
+import { initAnalysisView } from "./views/analysisView.js";
 import { initZonesView } from "./views/zonesView.js";
 import { initAlertsView } from "./views/alertsView.js";
 import { initHistoryView } from "./views/historyView.js";
@@ -37,12 +37,36 @@ const VIEW_TITLES = {
 const navRail = document.getElementById("nav-rail");
 const mobileBackdrop = document.getElementById("mobile-backdrop");
 const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+const mobileCloseBtn = document.getElementById("mobile-close-btn");
 const topbarTitle = document.getElementById("topbar-view-title");
 const apiHealthBadge = document.getElementById("api-health-badge");
 const railHealthBadge = document.getElementById("rail-health-badge");
 const railModelMeta = document.getElementById("rail-model-meta");
 const themeBtn = document.getElementById("theme-toggle-btn");
 const themeLabel = document.getElementById("theme-label");
+const themeIcon = document.getElementById("theme-icon");
+
+function applyTheme(nextTheme) {
+  const isDark = nextTheme === "dark";
+  if (isDark) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+  if (themeBtn) themeBtn.setAttribute("aria-pressed", String(isDark));
+  if (themeLabel) themeLabel.textContent = isDark ? "Dark" : "Light";
+  if (themeIcon) {
+    themeIcon.innerHTML = isDark
+      ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />'
+      : '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />';
+  }
+  try {
+    localStorage.setItem("retail_vision_theme", nextTheme);
+  } catch {
+    // Ignore storage restrictions
+  }
+  setState({ theme: nextTheme });
+}
 
 function closeMobileDrawer() {
   if (navRail) navRail.dataset.mobileOpen = "false";
@@ -70,15 +94,7 @@ function setActiveView(viewName) {
 
 themeBtn?.addEventListener("click", () => {
   const cur = getState().theme;
-  const next = cur === "light" ? "dark" : "light";
-  if (next === "dark") {
-    document.documentElement.setAttribute("data-theme", "dark");
-  } else {
-    document.documentElement.removeAttribute("data-theme");
-  }
-  themeBtn.setAttribute("aria-pressed", String(next === "dark"));
-  themeLabel.textContent = next === "dark" ? "Dark" : "Light";
-  setState({ theme: next });
+  applyTheme(cur === "light" ? "dark" : "light");
 });
 
 mobileMenuBtn?.addEventListener("click", () => {
@@ -88,6 +104,7 @@ mobileMenuBtn?.addEventListener("click", () => {
   mobileMenuBtn.setAttribute("aria-expanded", String(!open));
 });
 
+mobileCloseBtn?.addEventListener("click", closeMobileDrawer);
 mobileBackdrop?.addEventListener("click", closeMobileDrawer);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMobileDrawer();
@@ -109,6 +126,13 @@ async function hydrateOperationalData() {
 }
 
 async function bootstrap() {
+  try {
+    const savedTheme = localStorage.getItem("retail_vision_theme");
+    if (savedTheme === "dark") applyTheme("dark");
+  } catch {
+    // Keep light default
+  }
+
   let analysisApi = null;
 
   async function inspectHistoryRun(eventId) {

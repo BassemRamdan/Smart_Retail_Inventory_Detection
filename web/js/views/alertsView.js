@@ -1,8 +1,8 @@
 /**
- * 4. Low-Stock Alerts View — displays persisted zone alerts, severity, threshold, timestamp & inspect link.
+ * 4. Low-Stock Alerts View — persisted zone alerts, severity filter, threshold adjustment & inspect link.
  */
 
-import { formatUtcTimestamp, getState, setState } from "../state/store.js";
+import { formatUtcTimestamp, getState } from "../state/store.js";
 import { makeStatusBadge } from "../components/zoneTable.js";
 import { showToast } from "../components/toast.js";
 
@@ -27,6 +27,8 @@ export function initAlertsView({ onInspectHistory, onReanalyzeWithThreshold }) {
     const state = getState();
     if (state.activeFile && onReanalyzeWithThreshold) {
       await onReanalyzeWithThreshold(val);
+    } else if (state.history?.[0]?.event_id) {
+      showToast(`Threshold updated to ${val}. Open or inspect a run in Image Analysis to evaluate.`, "info");
     } else {
       showToast(`Default low-stock threshold updated to ${val} items.`, "success");
     }
@@ -72,10 +74,12 @@ export function initAlertsView({ onInspectHistory, onReanalyzeWithThreshold }) {
 
       const tdCount = document.createElement("td");
       tdCount.className = "num-cell";
+      tdCount.style.textAlign = "end";
       tdCount.textContent = String(a.detected_count);
 
       const tdThresh = document.createElement("td");
       tdThresh.className = "num-cell";
+      tdThresh.style.textAlign = "end";
       tdThresh.textContent = `${a.configured_threshold} (total ${a.total_threshold})`;
 
       const tdSev = document.createElement("td");
