@@ -43,8 +43,10 @@ When switching to another Google account with GPU quota while reusing the persis
 
 ---
 
-## 5. Downloading & Serving Standalone Weights Locally
-Heavy weights (`*.pt`) stay excluded from GitHub (`.gitignore`). After Colab completes:
-1. Download `Smart_Retail_Inventory_Detection_Full/models/best.pt` (and optionally `full_dataset_deliverables.zip`) from Google Drive or attach `best.pt` to a GitHub Release.
-2. Save the checkpoint locally as `models/full_dataset/best.pt` (preserving Shard-0's `models/best.pt`), or update [`configs/inference.yaml`](../configs/inference.yaml) / env vars (`MODEL_PATH`, `CONF_THRESHOLD`, `IOU_THRESHOLD`, `MAX_DET`).
-3. Start FastAPI (`uvicorn api.main:app --host 127.0.0.1 --port 8000`) and verify `/health`.
+## 5. Executed Colab Run & Local Integration Summary (Verified)
+The complete 28-shard pipeline completed cleanly on Google Colab Tesla T4 (`bassemx513@gmail.com` runtime with persisted outputs under `/content/drive/MyDrive/Smart_Retail_Inventory_Detection_Full_Outputs`):
+- **Phase 1 (Data & Integrity):** `8,210 train / 587 val / 2,935 test` clean images (`1,729,257` boxes), `0` missing images, `0` invalid boxes, `6` cross-split dHash pairs filtered (`train`/`val` only).
+- **Phase 2 (Resumable Epoch 15 Training):** Trained `YOLO11s @ 960px` (`amp=True`, `batch=8`, `TRAIN_MAX_DET=900`), verified interrupt/resume recovery via Google Drive, and stopped at **Epoch 15/50** (MLflow run `58fda7da9a0e4d439292d17fcf15af5f`, `best_fitness = 0.57985`, raw `val mAP@0.5 = 0.92215`).
+- **Phase 3 (`val` Only Threshold & `max_det` Study):** Selected `(conf=0.20, iou=0.40, max_det=718)` (`val mAP@0.5 = 0.8651`, `MAE = 14.02`, `0` truncated shelves vs `2` at `600`).
+- **Phase 4 (One-Shot Locked Held-Out Test):** Evaluated all `2,935` held-out test images (`431,419` boxes) once: `Precision = 0.8739`, `Recall = 0.8945`, `F1 = 0.8841`, `mAP@0.5 = 0.8726`, `mAP@0.5:0.95 = 0.5528`, Counting `MAE = 13.42`, `RMSE = 22.81`, `MAPE = 9.98%`.
+- **Phase 5 (Local Windows Serving):** Save `best.pt` to `models/full_dataset/best.pt` (`models/registry.json` active version `full_yolo11s_960`, rollback `local_tuned_yolo11s_960`) and start with `powershell -ExecutionPolicy Bypass -File scripts/start_local.ps1` or `uvicorn api.main:app --host 127.0.0.1 --port 8000`.

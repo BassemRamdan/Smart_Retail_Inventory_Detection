@@ -1,6 +1,6 @@
 {
-  "active_version": "local_tuned_yolo11s_960",
-  "rollback_version": "local_baseline_yolo11n_640",
+  "active_version": "full_yolo11s_960",
+  "rollback_version": "local_tuned_yolo11s_960",
   "versions": [
     {
       "version_id": "local_baseline_yolo11n_640",
@@ -41,6 +41,34 @@
         "final_val_loss": 0.8967202193028218
       },
       "created_at": "2026-12-23T20:44:23.659459+00:00"
+    },
+    {
+      "version_id": "full_yolo11s_960",
+      "backend": "yolo",
+      "weights_path": "models/full_dataset/best.pt",
+      "mlflow_run_id": "58fda7da9a0e4d439292d17fcf15af5f",
+      "metrics": {
+        "epoch": 15.0,
+        "best_epoch": 15.0,
+        "best_fitness": 0.57985,
+        "metrics/mAP50_B_": 0.92215,
+        "metrics/mAP50-95_B_": 0.57985,
+        "val_precision_50": 0.8784,
+        "val_recall_50": 0.8881,
+        "val_f1_50": 0.8833,
+        "val_map_50": 0.8651,
+        "val_map_50_95": 0.5484,
+        "val_mae": 14.0221,
+        "test_precision_50": 0.8739,
+        "test_recall_50": 0.8945,
+        "test_f1_50": 0.8841,
+        "test_map_50": 0.8726,
+        "test_map_50_95": 0.5528,
+        "test_mae": 13.416,
+        "test_rmse": 22.8148,
+        "test_mape_pct": 9.9826
+      },
+      "created_at": "2026-12-24T08:55:13.253421+00:00"
     }
   ]
 }

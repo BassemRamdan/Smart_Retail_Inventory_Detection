@@ -1,0 +1,19 @@
+seed: 42
+yolo:
+  amp: true
+  batch: 8
+  close_mosaic: 10
+  epochs: 50
+  fliplr: 0.5
+  flipud: 0.0
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  imgsz: 960
+  max_det: 900
+  model: yolo11s.pt
+  mosaic: 1.0
+  name: full_yolo11s_960
+  patience: 15
+  project: /content/sku110k_full/runs
+  save_period: 2

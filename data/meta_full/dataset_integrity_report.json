@@ -1,0 +1,163 @@
+{
+  "settings": {
+    "repo": "benjamintli/sku110k",
+    "size": 640,
+    "export_size": 1280,
+    "min_side": 2,
+    "seed": 42,
+    "max_distance": 25,
+    "deduplicate_boxes": true,
+    "max_shards": {
+      "train": null,
+      "val": null,
+      "test": null
+    }
+  },
+  "quality": [
+    {
+      "split": "train",
+      "images": 8215,
+      "boxes_before": 1207815,
+      "boxes_after": 1207812,
+      "repeated_boxes": 3,
+      "duplicate_boxes_removed": 3,
+      "invalid_boxes_filtered": 0,
+      "boxes_outside_photo": 3856,
+      "rotated_photos": 322,
+      "images_without_boxes": 0,
+      "boxes_removed": 3,
+      "damaged_images": 4,
+      "parquet_records": 8219,
+      "missing_images": 0,
+      "invalid_annotations": 0,
+      "verified_images": 8215,
+      "verified_annotations": 1207812
+    },
+    {
+      "split": "val",
+      "images": 588,
+      "boxes_before": 90968,
+      "boxes_after": 90968,
+      "repeated_boxes": 0,
+      "duplicate_boxes_removed": 0,
+      "invalid_boxes_filtered": 0,
+      "boxes_outside_photo": 253,
+      "rotated_photos": 29,
+      "images_without_boxes": 0,
+      "boxes_removed": 0,
+      "damaged_images": 0,
+      "parquet_records": 588,
+      "missing_images": 0,
+      "invalid_annotations": 0,
+      "verified_images": 588,
+      "verified_annotations": 90968
+    },
+    {
+      "split": "test",
+      "images": 2935,
+      "boxes_before": 431419,
+      "boxes_after": 431419,
+      "repeated_boxes": 0,
+      "duplicate_boxes_removed": 0,
+      "invalid_boxes_filtered": 0,
+      "boxes_outside_photo": 1327,
+      "rotated_photos": 145,
+      "images_without_boxes": 0,
+      "boxes_removed": 0,
+      "damaged_images": 1,
+      "parquet_records": 2936,
+      "missing_images": 0,
+      "invalid_annotations": 0,
+      "verified_images": 2935,
+      "verified_annotations": 431419
+    }
+  ],
+  "split": [
+    {
+      "split": "train",
+      "images": 8215,
+      "used": 8210,
+      "removed for leakage": 5,
+      "annotations_used": 1206986,
+      "share of used (%)": 70.0
+    },
+    {
+      "split": "val",
+      "images": 588,
+      "used": 587,
+      "removed for leakage": 1,
+      "annotations_used": 90852,
+      "share of used (%)": 5.0
+    },
+    {
+      "split": "test",
+      "images": 2935,
+      "used": 2935,
+      "removed for leakage": 0,
+      "annotations_used": 431419,
+      "share of used (%)": 25.0
+    }
+  ],
+  "object_count_distribution": [
+    {
+      "split": "train",
+      "images": 8215,
+      "min": 1,
+      "median": 138.0,
+      "mean": 147.0,
+      "p95": 223.3,
+      "p99": 301.7,
+      "max": 576,
+      "gt_over_300": 83,
+      "gt_over_500": 6,
+      "gt_over_600": 0,
+      "gt_over_700": 0
+    },
+    {
+      "split": "val",
+      "images": 588,
+      "min": 40,
+      "median": 139.0,
+      "mean": 154.7,
+      "p95": 231.3,
+      "p99": 412.2,
+      "max": 718,
+      "gt_over_300": 15,
+      "gt_over_500": 4,
+      "gt_over_600": 1,
+      "gt_over_700": 1
+    },
+    {
+      "split": "test",
+      "images": 2935,
+      "min": 20,
+      "median": 137.0,
+      "mean": 147.0,
+      "p95": 220.3,
+      "p99": 300.6,
+      "max": 533,
+      "gt_over_300": 30,
+      "gt_over_500": 1,
+      "gt_over_600": 0,
+      "gt_over_700": 0
+    }
+  ],
+  "near_duplicate_pairs": 6,
+  "near_duplicate_breakdown": [
+    {
+      "split_a": "train",
+      "split_b": "test",
+      "pairs": 4
+    },
+    {
+      "split_a": "train",
+      "split_b": "val",
+      "pairs": 1
+    },
+    {
+      "split_a": "val",
+      "split_b": "test",
+      "pairs": 1
+    }
+  ]
+}

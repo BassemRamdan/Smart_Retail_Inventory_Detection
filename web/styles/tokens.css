@@ -1,0 +1,139 @@
+@layer reset, tokens, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* Stitch DESIGN.md Retail Vision palette tokens */
+    --bg-light: #f7faf8;
+    --bg-dark: #101414;
+    --surface-low-light: #f1f4f3;
+    --surface-low-dark: #181c1c;
+    --surface-card-light: #ffffff;
+    --surface-card-dark: #1c2020;
+    --surface-subtle-light: #ebefed;
+    --surface-subtle-dark: #262b2a;
+
+    --ink-light: #181c1c;
+    --ink-dark: #e0e3e1;
+    --muted-light: #3e4947;
+    --muted-dark: #bdc9c6;
+    --border-light: #bdc9c6;
+    --border-dark: #3e4947;
+    --border-soft-light: #dde4e2;
+    --border-soft-dark: #2c3332;
+
+    --primary-light: #005c55;
+    --primary-dark: #80d5cb;
+    --primary-hover-light: #0f766e;
+    --primary-hover-dark: #9ce2d9;
+    --on-primary-light: #ffffff;
+    --on-primary-dark: #003733;
+
+    --secondary-bg-light: #d9e5e2;
+    --secondary-bg-dark: #304e4b;
+    --secondary-ink-light: #173532;
+    --secondary-ink-dark: #c8e9e4;
+
+    /* Semantic stock & detection tokens */
+    --ok-ink-light: #005c55;
+    --ok-ink-dark: #5eead4;
+    --ok-bg-light: #ccfbf1;
+    --ok-bg-dark: #0a2e2b;
+
+    --low-ink-light: #92400e;
+    --low-ink-dark: #fbbf24;
+    --low-bg-light: #fef3c7;
+    --low-bg-dark: #382608;
+
+    --empty-ink-light: #991b1b;
+    --empty-ink-dark: #fca5a5;
+    --empty-bg-light: #fee2e2;
+    --empty-bg-dark: #3f1315;
+
+    --bbox-product: #10b981;
+    --bbox-gap: #ef4444;
+    --zone-divider: #f59e0b;
+
+    /* Semantic tokens default to crisp light theme */
+    --bg: var(--bg-light);
+    --surface-low: var(--surface-low-light);
+    --surface-card: var(--surface-card-light);
+    --surface-subtle: var(--surface-subtle-light);
+    --ink: var(--ink-light);
+    --muted: var(--muted-light);
+    --border: var(--border-light);
+    --border-soft: var(--border-soft-light);
+    --primary: var(--primary-light);
+    --primary-hover: var(--primary-hover-light);
+    --on-primary: var(--on-primary-light);
+    --secondary-bg: var(--secondary-bg-light);
+    --secondary-ink: var(--secondary-ink-light);
+
+    --ok-ink: var(--ok-ink-light);
+    --ok-bg: var(--ok-bg-light);
+    --low-ink: var(--low-ink-light);
+    --low-bg: var(--low-bg-light);
+    --empty-ink: var(--empty-ink-light);
+    --empty-bg: var(--empty-bg-light);
+
+    --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+    --font-body: "Reddit Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --gutter-xs: 0.25rem;
+    --gutter-sm: 0.5rem;
+    --gutter-md: 1rem;
+    --gutter-lg: 1.5rem;
+    --duration-fast: 120ms;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface-low: light-dark(var(--surface-low-light), var(--surface-low-dark));
+      --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+      --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+      --ink: light-dark(var(--ink-light), var(--ink-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --border-soft: light-dark(var(--border-soft-light), var(--border-soft-dark));
+      --primary: light-dark(var(--primary-light), var(--primary-dark));
+      --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+      --on-primary: light-dark(var(--on-primary-light), var(--on-primary-dark));
+      --secondary-bg: light-dark(var(--secondary-bg-light), var(--secondary-bg-dark));
+      --secondary-ink: light-dark(var(--secondary-ink-light), var(--secondary-ink-dark));
+      --ok-ink: light-dark(var(--ok-ink-light), var(--ok-ink-dark));
+      --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+      --low-ink: light-dark(var(--low-ink-light), var(--low-ink-dark));
+      --low-bg: light-dark(var(--low-bg-light), var(--low-bg-dark));
+      --empty-ink: light-dark(var(--empty-ink-light), var(--empty-ink-dark));
+      --empty-bg: light-dark(var(--empty-bg-light), var(--empty-bg-dark));
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: var(--bg-dark);
+    --surface-low: var(--surface-low-dark);
+    --surface-card: var(--surface-card-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --border: var(--border-dark);
+    --border-soft: var(--border-soft-dark);
+    --primary: var(--primary-dark);
+    --primary-hover: var(--primary-hover-dark);
+    --on-primary: var(--on-primary-dark);
+    --secondary-bg: var(--secondary-bg-dark);
+    --secondary-ink: var(--secondary-ink-dark);
+    --ok-ink: var(--ok-ink-dark);
+    --ok-bg: var(--ok-bg-dark);
+    --low-ink: var(--low-ink-dark);
+    --low-bg: var(--low-bg-dark);
+    --empty-ink: var(--empty-ink-dark);
+    --empty-bg: var(--empty-bg-dark);
+  }
+}

@@ -65,16 +65,44 @@ Charts generated in [`data/meta/figures/model_comparison.png`](../data/meta/figu
 
 ---
 
-## 5. Full-Dataset Experiment Tier (28 Shards · Pending Colab GPU Execution)
+## 5. Full-Dataset Experiment Tier (`28 Shards · Google Colab Tesla T4 · Epoch 15/50 Stopped Target`)
 
-> **Strict Separation Notice:** The tables in Sections 1–4 above reflect **Shard-0 RTX 4060** results only. Full-dataset validation and final test metrics will be recorded separately below after executing [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb) on Colab GPU.
+> **Strict Separation Notice:** The tables in Sections 1–4 above reflect **Shard-0 RTX 4060** runs only. All Full-Dataset numbers below come from [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb) using `full_yolo11s_960` (`models/full_dataset/best.pt`, trained cleanly to **Epoch 15/50** with MLflow run `58fda7da9a0e4d439292d17fcf15af5f`, raw Epoch 15 `val mAP@0.5 = 0.92215`, `mAP@0.5:0.95 = 0.57985`, `val/total_loss = 2.90756`).
 
-| Split Tier | Dataset Coverage | Model & Settings | Validation Loss / mAP / MAE | Held-Out Test Metrics |
-| --- | --- | --- | --- | --- |
-| **Shard-0 Baseline (Verified)** | `433 / 294 / 420` imgs | `YOLO11s @ 960` (`max_det=600`, `conf=0.25`, `iou=0.40`) | `val F1@0.5 = 0.8471`, `MAE = 16.98` | `mAP@0.5 = 0.8098`, `MAE = 17.22`, `RMSE = 30.30` |
-| **Full-Dataset Validation (`val`)** | `587` clean `val` imgs (`588` raw) | `YOLO11s @ 960` (`configs/train_full.yaml`, `TRAIN_MAX_DET=900`, `--val-only --study-max-det`) | *Phase 1 Data Verified & Cached (`max GT=718`, `p99=412.2`); Training/Val Blocked on Colab T4 GPU Usage Limit* | *(Never used for tuning)* |
-| **Full-Dataset Final Held-Out Test (`test`)** | `2,935` decoded `test` imgs (`2,936` raw) | Locked `(conf, iou, max_det)` from Validation | — | *Pending one-shot GPU execution after validation locks* |
+### 5.1 Full-Dataset Validation Optimization & `max_det` Investigation (`587` Clean `val` Images Only)
 
-### Full-Dataset Evaluation Upgrades Implemented (`src/evaluation/`)
-1. **Unclipped Raw Collection & `max_det` Investigation:** [`investigate_max_det`](../src/evaluation/threshold_tuning.py) tests candidate `max_det` values derived from empirical `train/val` GT percentiles (`derive_candidate_max_det_values`) and logs truncation rate (`pred == cap`), crowded recall, and MAE before selecting `max_det` on `val` only.
-2. **Cached Single-Pass Detection & Stratification:** [`evaluate_detection_dataset`](../src/evaluation/evaluate_detection.py) computes pairwise IoUs once per image across `0.50:0.95` and reports detection by **object size** (`small <32px`, `medium 32–96px`, `large >=96px`) and **crowded shelf subsets** (`>=200`, `>=300`) alongside counting error (`MAE`, `RMSE`, `MAPE`).
+Using raw candidate collection at `conf=0.05, iou=0.70, cap=2154` (`0` saturated images), [`investigate_max_det`](../src/evaluation/threshold_tuning.py) confirmed why `max_det=600` still truncates extreme full-dataset validation shelves (`max GT = 718`):
+
+| Candidate `max_det` | Truncated Images | `Precision@0.5` | `Recall@0.5` | `F1@0.5` | `mAP@0.5` | Overall `MAE` | Crowded `Recall@0.5` | Crowded `MAE` |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `300` | `15` | `0.8812` | `0.8711` | `0.8762` | `0.8493` | `16.30` | `0.7695` | `48.60` |
+| `450` | `6` | `0.8790` | `0.8819` | `0.8805` | `0.8593` | `14.91` | `0.8195` | `34.35` |
+| `600` | `2` | `0.8786` | `0.8869` | `0.8827` | `0.8640` | `14.16` | `0.8434` | `27.18` |
+| **`718` (Selected)** | **`0`** | **`0.8784`** | **`0.8881`** | **`0.8833`** | **`0.8651`** | **`14.02`** | **`0.8494`** | **`25.96`** |
+| `800` / `900` | `0` | `0.8784` | `0.8881` | `0.8833` | `0.8651` | `14.02` | `0.8494` | `25.96` |
+
+- **Selected Operating Point (Locked on `val` only):** **`conf = 0.20`**, **`iou = 0.40`**, **`max_det = 718`** (`val_evaluation_summary.json`: `mAP@0.5 = 0.8651`, `mAP@0.5:0.95 = 0.5484`, `MAE = 14.02`, `RMSE = 26.87`, `MAPE = 9.35%`).
+
+### 5.2 One-Shot Locked Held-Out Test Results (`2,935` Images · `431,419` GT Boxes)
+
+Evaluated **strictly once** at locked `(conf=0.20, iou=0.40, max_det=718)` (`raw_saturated_images = 0`, `split_max_gt = 533`):
+
+| Tier Summary | Images | `Precision@0.5` | `Recall@0.5` | `F1@0.5` | `mAP@0.5` | `mAP@0.5:0.95` | Counting `MAE` | `RMSE` | `MAPE (%)` |
+| --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Shard-0 Baseline (`local_tuned_yolo11s_960`)** | `420` | `0.8524` | `0.8360` | `0.8441` | `0.8098` | `0.4946` | `17.22` | `30.30` | `11.71%` |
+| **Full-Dataset Held-Out Test (`full_yolo11s_960`)** | **`2,935`** | **`0.8739`** | **`0.8945`** | **`0.8841`** | **`0.8726`** | **`0.5528`** | **`13.42`** | **`22.81`** | **`9.98%`** |
+
+- **Held-Out Test Detection by Object Size:**
+  - `small (<32px)` (`308,536` GT boxes): `Precision = 0.8505`, `Recall = 0.8715`, `F1 = 0.8608`, `AP@0.5 = 0.8438`
+  - `medium (32–96px)` (`122,811` GT boxes): `Precision = 0.9331`, `Recall = 0.9526`, `F1 = 0.9427`, `AP@0.5 = 0.9397`
+  - `large (>=96px)` (`72` GT boxes): `Precision = 0.7609`, `Recall = 0.4861`, `F1 = 0.5932`, `AP@0.5 = 0.4648`
+- **Crowded vs. Standard Subset (`test`):**
+  - `standard (<200)` (`2,686` imgs): `P = 0.8723`, `R = 0.9013`, `mAP@0.5 = 0.8796`, `MAE = 12.49`, `RMSE = 20.98`, `MAPE = 10.05%`
+  - `crowded (>=200)` (`249` imgs): `P = 0.8845`, `R = 0.8536`, `mAP@0.5 = 0.8319`, `MAE = 23.35`, `RMSE = 37.24`, `MAPE = 9.25%`
+  - `ultra_dense (>=300)` (`30` imgs): `P = 0.8962`, `R = 0.8239`, `mAP@0.5 = 0.8094`, `MAE = 43.20`, `RMSE = 67.08`, `MAPE = 12.25%`, `mean bias = -28.87`
+
+Visual curves & error analysis charts:
+- [`docs/figures/full_dataset/training_curves_ep15.png`](figures/full_dataset/training_curves_ep15.png)
+- [`docs/figures/full_dataset/full_counting_error_by_density.png`](figures/full_dataset/full_counting_error_by_density.png)
+- [`docs/figures/full_dataset/full_worst_counting_cases.png`](figures/full_dataset/full_worst_counting_cases.png)
+

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -36,6 +38,8 @@ class ConfidenceStats(BaseModel):
 
 class PredictionResponse(BaseModel):
     event_id: str | None = None
+    timestamp: str | None = None
+    filename: str | None = None
     backend: str
     model_version: str
     image_width: int
@@ -58,11 +62,13 @@ class HealthResponse(BaseModel):
     model_loaded: bool
     backend: str
     model_path: str
+    model_version: str | None = None
+    device: str | None = None
     reason: str | None = None
 
 
 class FeedbackRequest(BaseModel):
-    event_id: str
+    event_id: str = Field(min_length=1)
     predicted_count: int = Field(ge=0)
     true_count: int = Field(ge=0)
     notes: str = ""
@@ -72,3 +78,47 @@ class FeedbackResponse(BaseModel):
     event_id: str
     abs_error: int
     recorded: bool = True
+
+
+class HistorySummaryItem(BaseModel):
+    event_id: str
+    timestamp: str
+    filename: str
+    total_count: int
+    low_stock_threshold: int
+    zone_threshold: int
+    stock_status: str
+    is_low_stock: bool
+    flagged_zones: list[str]
+    zones: list[ZoneItem]
+    latency_ms: float
+    mean_confidence: float
+    model_version: str
+    has_image: bool
+
+
+class HistoryListResponse(BaseModel):
+    items: list[HistorySummaryItem]
+
+
+class AlertItem(BaseModel):
+    event_id: str
+    timestamp: str
+    image_reference: str
+    zone_name: str
+    detected_count: int
+    configured_threshold: int
+    total_threshold: int
+    max_gap_ratio: float
+    severity: str
+    reason: str
+
+
+class AlertsResponse(BaseModel):
+    alerts: list[AlertItem]
+
+
+class MonitoringResponse(BaseModel):
+    summary: dict[str, Any]
+    drift: dict[str, Any]
+    review_queue: dict[str, Any]

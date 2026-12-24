@@ -1,0 +1,7 @@
+split_a,image_a,split_b,image_b,distance
+train,train_009_00176,val,val_000_00109,14
+train,train_009_00193,test,test_005_00069,17
+train,train_000_00390,test,test_004_00120,19
+train,train_007_00139,test,test_000_00203,23
+val,val_001_00188,test,test_003_00294,24
+train,train_015_00200,test,test_000_00309,25
