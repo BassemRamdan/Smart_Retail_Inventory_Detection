@@ -25,11 +25,13 @@ def run_milestone1(
     meta_dir: Path = Path("data/meta"),
     skip_download: bool = False,
     max_shards_override: dict[str, int | None] | None = None,
+    shard_cache_dir: Path | None = None,
 ) -> Path:
     """Execute Milestone 1 pipeline reproducibly using settings in `configs/data.yaml`."""
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     pipe = cfg["pipeline"]
     max_shards = max_shards_override if max_shards_override is not None else pipe["max_shards"]
+    dedup = bool(pipe.get("deduplicate_boxes", True))
 
     if not skip_download:
         export_dataset(
@@ -41,6 +43,8 @@ def run_milestone1(
             size=int(pipe["size"]),
             export_size=int(pipe["export_size"]),
             min_side=float(pipe["min_side"]),
+            deduplicate_boxes=dedup,
+            shard_cache_dir=shard_cache_dir,
         )
 
     meta, quality = run_quality_checks(processed_dir, meta_dir)
@@ -73,14 +77,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run full Milestone 1 data & EDA pipeline.")
     parser.add_argument("--config", type=Path, default=Path("configs/data.yaml"))
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
-    parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--processed-dir", type=Path, default=None)
     parser.add_argument("--meta-dir", type=Path, default=Path("data/meta"))
+    parser.add_argument("--shard-cache-dir", type=Path, default=None)
     parser.add_argument("--skip-download", action="store_true")
     parser.add_argument("--train-shards", type=int, default=None)
     parser.add_argument("--val-shards", type=int, default=None)
     parser.add_argument("--test-shards", type=int, default=None)
     args = parser.parse_args()
 
+    cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    resolved_processed = args.processed_dir or Path(cfg.get("path", "data/processed"))
     override = (
         {"train": args.train_shards, "val": args.val_shards, "test": args.test_shards}
         if any(v is not None for v in (args.train_shards, args.val_shards, args.test_shards))
@@ -90,10 +97,11 @@ def main() -> None:
     zip_path = run_milestone1(
         config_path=args.config,
         raw_dir=args.raw_dir,
-        processed_dir=args.processed_dir,
+        processed_dir=resolved_processed,
         meta_dir=args.meta_dir,
         skip_download=args.skip_download,
         max_shards_override=override,
+        shard_cache_dir=args.shard_cache_dir,
     )
     print("Milestone 1 report bundle saved to:", zip_path.resolve())
 

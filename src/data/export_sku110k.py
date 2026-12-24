@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import re
+import tarfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
@@ -25,6 +27,7 @@ from src.data.preprocessing import (
 )
 
 REPO = "benjamintli/sku110k"
+SHARD_CSV_RE = re.compile(r"^(train|val|test)_\d+\.csv$")
 SPLIT_NAMES = {
     "train": "train",
     "val": "val",
@@ -32,6 +35,11 @@ SPLIT_NAMES = {
     "validation": "val",
     "test": "test",
 }
+
+
+def list_shard_csvs(meta_dir: Path) -> list[Path]:
+    """Return only per-shard metadata CSVs (`<split>_<shard>.csv`), ignoring summary CSVs."""
+    return sorted(p for p in meta_dir.glob("*.csv") if SHARD_CSV_RE.match(p.name))
 
 
 def image_hash(img: Image.Image) -> str:
@@ -85,8 +93,9 @@ def export_one(
     size: int = SIZE,
     export_size: int = EXPORT_SIZE,
     min_side: float = MIN_SIDE,
+    deduplicate_boxes: bool = True,
 ) -> tuple[dict[str, Any], np.ndarray | None]:
-    """Decode one Parquet sample, save letterboxed JPEG and YOLO label, return stats."""
+    """Decode one Parquet sample, deduplicate & save letterboxed JPEG and YOLO label, return stats."""
     split, name, record = job
     try:
         img = Image.open(BytesIO(record["image"]["bytes"]))
@@ -96,21 +105,47 @@ def export_one(
         return {"split": split, "name": name, "error": str(error)}, None
 
     raw = np.array(record["objects"]["bbox"], dtype=np.float32).reshape(-1, 4)
-    sample = {"image": img, "objects": {"bbox": raw}}
+    if len(raw):
+        _, uniq_idx = np.unique(raw, axis=0, return_index=True)
+        dup_count = int(len(raw) - len(uniq_idx))
+        raw_used = raw[np.sort(uniq_idx)] if (deduplicate_boxes and dup_count > 0) else raw
+    else:
+        dup_count = 0
+        raw_used = raw
+
     outside = (
-        (raw[:, 0] + raw[:, 2] > img.width + 2)
-        | (raw[:, 1] + raw[:, 3] > img.height + 2)
-    ).sum() if len(raw) else 0
+        (raw_used[:, 0] + raw_used[:, 2] > img.width + 2)
+        | (raw_used[:, 1] + raw_used[:, 3] > img.height + 2)
+    ).sum() if len(raw_used) else 0
 
     scaled_min_side = min_side * export_size / size
-    canvas, boxes = preprocess(sample, size=export_size, min_side=scaled_min_side)
+    canvas, boxes = preprocess({"image": img, "objects": {"bbox": raw_used}}, size=export_size, min_side=scaled_min_side)
+    invalid_filtered = int(len(raw_used) - len(boxes))
+
+    yolo_lines = to_yolo(boxes, export_size)
+    post_dup_removed = 0
+    if deduplicate_boxes and len(yolo_lines) > 1:
+        seen_lines: set[str] = set()
+        keep_mask: list[int] = []
+        unique_yolo: list[str] = []
+        for idx_line, line in enumerate(yolo_lines):
+            if line not in seen_lines:
+                seen_lines.add(line)
+                unique_yolo.append(line)
+                keep_mask.append(idx_line)
+            else:
+                post_dup_removed += 1
+        if post_dup_removed:
+            yolo_lines = unique_yolo
+            boxes = boxes[keep_mask]
+
     canvas.save(processed_dir / "images" / split / f"{name}.jpg", quality=95)
     (processed_dir / "labels" / split / f"{name}.txt").write_text(
-        "\n".join(to_yolo(boxes, export_size)), encoding="utf-8"
+        "\n".join(yolo_lines), encoding="utf-8"
     )
 
     stats = compute_image_stats(img)
-    dup_count = len(raw) - len(np.unique(raw, axis=0)) if len(raw) else 0
+    dup_removed = (dup_count if deduplicate_boxes else 0) + post_dup_removed
     row = {
         "split": split,
         "name": name,
@@ -121,7 +156,9 @@ def export_one(
         "boxes": len(boxes),
         "rotated": int(rotated),
         "boxes_outside": int(outside),
-        "duplicate_boxes": int(dup_count),
+        "duplicate_boxes": dup_count,
+        "duplicate_boxes_removed": dup_removed,
+        "invalid_boxes_filtered": invalid_filtered,
         "brightness": stats["brightness"],
         "contrast": stats["contrast"],
         "sharpness": stats["sharpness"],
@@ -147,6 +184,46 @@ def download_shard(repo: str, filename: str, raw_dir: Path, tries: int = 8) -> P
     raise RuntimeError(f"Failed to download {filename} after {tries} attempts.")
 
 
+def _cache_shard_tar(
+    shard_tar: Path,
+    processed_dir: Path,
+    meta_dir: Path,
+    split: str,
+    shard_idx: int,
+) -> None:
+    shard_tar.parent.mkdir(parents=True, exist_ok=True)
+    tmp_tar = shard_tar.with_suffix(".tar.tmp")
+    prefix = f"{split}_{shard_idx:03d}"
+    with tarfile.open(tmp_tar, "w") as tf:
+        for img_p in (processed_dir / "images" / split).glob(f"{prefix}_*.jpg"):
+            tf.add(img_p, arcname=f"processed/images/{split}/{img_p.name}")
+        for lbl_p in (processed_dir / "labels" / split).glob(f"{prefix}_*.txt"):
+            tf.add(lbl_p, arcname=f"processed/labels/{split}/{lbl_p.name}")
+        for ext in ("csv", "npy"):
+            m_p = meta_dir / f"{prefix}.{ext}"
+            if m_p.exists():
+                tf.add(m_p, arcname=f"meta/{m_p.name}")
+    tmp_tar.replace(shard_tar)
+
+
+def _restore_shard_tar(shard_tar: Path, processed_dir: Path, meta_dir: Path) -> None:
+    with tarfile.open(shard_tar, "r") as tf:
+        for member in tf.getmembers():
+            if not member.isfile():
+                continue
+            rel = Path(member.name)
+            if rel.parts[0] == "processed":
+                dest = processed_dir.joinpath(*rel.parts[1:])
+            elif rel.parts[0] == "meta":
+                dest = meta_dir.joinpath(*rel.parts[1:])
+            else:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with tf.extractfile(member) as src_fh, dest.open("wb") as dst_fh:
+                if src_fh is not None:
+                    dst_fh.write(src_fh.read())
+
+
 def export_dataset(
     processed_dir: Path,
     meta_dir: Path,
@@ -156,8 +233,15 @@ def export_dataset(
     size: int = SIZE,
     export_size: int = EXPORT_SIZE,
     min_side: float = MIN_SIDE,
+    deduplicate_boxes: bool = True,
+    shard_cache_dir: Path | None = None,
 ) -> None:
-    """Download SKU-110K Parquet shards, export images/labels, and record metadata."""
+    """Download SKU-110K Parquet shards, export images/labels, and record metadata.
+
+    When `shard_cache_dir` is provided (e.g. on Google Drive), previously processed
+    shard tarballs are restored locally in seconds so interrupted Colab exports resume
+    without re-downloading or re-encoding finished shards.
+    """
     from datasets import Image as HFImage
     from datasets import load_dataset
     from huggingface_hub import HfApi
@@ -184,8 +268,17 @@ def export_dataset(
         limit = max_shards.get(split)
         for k, filename in enumerate(names[:limit]):
             done = meta_dir / f"{split}_{k:03d}.csv"
-            if done.exists():
-                continue
+            done_npy = meta_dir / f"{split}_{k:03d}.npy"
+            shard_tar = shard_cache_dir / f"{split}_{k:03d}.tar" if shard_cache_dir else None
+
+            if not (done.exists() and done_npy.exists()) and shard_tar is not None and shard_tar.exists():
+                _restore_shard_tar(shard_tar, processed_dir, meta_dir)
+
+            if done.exists() and done_npy.exists():
+                first_row = pd.read_csv(done, nrows=1)
+                if len(first_row) == 0 or (processed_dir / "images" / split / f"{first_row.iloc[0]['name']}.jpg").exists():
+                    continue
+
             path = download_shard(repo, filename, raw_dir)
             data = load_dataset("parquet", data_files=str(path), split="train", streaming=True)
             data = iter(data.cast_column("image", HFImage(decode=False)))
@@ -199,7 +292,14 @@ def export_dataset(
                         for j, rec in enumerate(batch)
                     ]
                     for row, obj in pool.map(
-                        lambda job: export_one(job, processed_dir, size, export_size, min_side),
+                        lambda job: export_one(
+                            job,
+                            processed_dir,
+                            size,
+                            export_size,
+                            min_side,
+                            deduplicate_boxes=deduplicate_boxes,
+                        ),
                         jobs,
                     ):
                         rows.append(row)
@@ -214,8 +314,10 @@ def export_dataset(
                 if objects
                 else np.empty((0, 3), dtype=np.float32)
             )
-            np.save(meta_dir / f"{split}_{k:03d}.npy", stacked)
+            np.save(done_npy, stacked)
             pd.DataFrame(rows).to_csv(done, index=False)
+            if shard_tar is not None:
+                _cache_shard_tar(shard_tar, processed_dir, meta_dir, split, k)
             del data
             try:
                 path.unlink()
@@ -223,9 +325,13 @@ def export_dataset(
                 pass
 
 
-def run_quality_checks(processed_dir: Path, meta_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def run_quality_checks(
+    processed_dir: Path,
+    meta_dir: Path,
+    strict: bool = True,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Validate exported image/label pairs and aggregate data-quality metrics per split."""
-    csv_files = sorted(meta_dir.glob("*_*.csv"))
+    csv_files = list_shard_csvs(meta_dir)
     if not csv_files:
         raise FileNotFoundError(f"No shard metadata CSVs found in {meta_dir}")
 
@@ -233,6 +339,10 @@ def run_quality_checks(processed_dir: Path, meta_dir: Path) -> tuple[pd.DataFram
         [pd.read_csv(f, dtype={"hash": str}, keep_default_na=False) for f in csv_files],
         ignore_index=True,
     )
+    for col in ("duplicate_boxes_removed", "invalid_boxes_filtered"):
+        if col not in meta.columns:
+            meta[col] = 0
+
     damaged = meta[meta["error"] != ""]
     meta = meta[meta["error"] == ""].reset_index(drop=True)
 
@@ -244,22 +354,45 @@ def run_quality_checks(processed_dir: Path, meta_dir: Path) -> tuple[pd.DataFram
         "boxes_raw",
         "boxes",
         "duplicate_boxes",
+        "duplicate_boxes_removed",
+        "invalid_boxes_filtered",
         "brightness",
         "contrast",
         "sharpness",
     ]
     meta[numeric] = meta[numeric].astype(float)
 
+    missing_by_split: dict[str, int] = {"train": 0, "val": 0, "test": 0}
+    invalid_by_split: dict[str, int] = {"train": 0, "val": 0, "test": 0}
+
     for row in tqdm(meta.itertuples(), total=len(meta), desc="checking labels"):
         img_path = processed_dir / "images" / row.split / f"{row.name}.jpg"
         lbl_path = processed_dir / "labels" / row.split / f"{row.name}.txt"
-        assert img_path.exists(), f"Missing image: {img_path}"
+        if not img_path.exists():
+            missing_by_split[row.split] = missing_by_split.get(row.split, 0) + 1
+            if strict:
+                raise AssertionError(f"Missing image: {img_path}")
+            continue
+        if not lbl_path.exists():
+            invalid_by_split[row.split] = invalid_by_split.get(row.split, 0) + 1
+            if strict:
+                raise AssertionError(f"Missing label: {lbl_path}")
+            continue
+
         lines = [line for line in lbl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        assert len(lines) == int(row.boxes), f"Box count mismatch for {row.name}"
-        if lines:
+        valid = len(lines) == int(row.boxes)
+        if valid and lines:
             arr = np.array([line.split() for line in lines], dtype=float)
-            assert (arr[:, 0] == 0).all(), f"Invalid class id in {row.name}"
-            assert (arr[:, 1:] >= 0).all() and (arr[:, 1:] <= 1).all(), f"Out-of-bounds in {row.name}"
+            valid = bool(
+                arr.shape[1] == 5
+                and (arr[:, 0] == 0).all()
+                and (arr[:, 1:] >= 0).all()
+                and (arr[:, 1:] <= 1).all()
+            )
+        if not valid:
+            invalid_by_split[row.split] = invalid_by_split.get(row.split, 0) + 1
+            if strict:
+                raise AssertionError(f"Invalid or mismatched annotation for {row.name}")
 
     quality = (
         meta.groupby("split")
@@ -268,6 +401,8 @@ def run_quality_checks(processed_dir: Path, meta_dir: Path) -> tuple[pd.DataFram
             boxes_before=("boxes_raw", "sum"),
             boxes_after=("boxes", "sum"),
             repeated_boxes=("duplicate_boxes", "sum"),
+            duplicate_boxes_removed=("duplicate_boxes_removed", "sum"),
+            invalid_boxes_filtered=("invalid_boxes_filtered", "sum"),
             boxes_outside_photo=("boxes_outside", "sum"),
             rotated_photos=("rotated", "sum"),
             images_without_boxes=("boxes", lambda s: int((s == 0).sum())),
@@ -276,6 +411,8 @@ def run_quality_checks(processed_dir: Path, meta_dir: Path) -> tuple[pd.DataFram
     )
     quality["boxes_removed"] = quality["boxes_before"] - quality["boxes_after"]
     quality["damaged_images"] = damaged.groupby("split").size().reindex(quality.index, fill_value=0)
+    quality["missing_images"] = [missing_by_split.get(s, 0) for s in quality.index]
+    quality["invalid_annotations"] = [invalid_by_split.get(s, 0) for s in quality.index]
     quality = quality.reindex(["train", "val", "test"]).dropna(how="all")
     return meta, quality
 

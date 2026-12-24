@@ -55,10 +55,11 @@ pip install -r requirements.txt
 ```
 
 ### 2. Milestone 1 — Data Export, EDA & Leakage Control
+Run Shard-0 locally (`~1,147` images):
 ```powershell
 python -m src.data.run_milestone1 --train-shards 1 --val-shards 1 --test-shards 1
 ```
-*(Set `max_shards: null` in `configs/data.yaml` or run on Colab for the full 28-shard export.)*
+*(For the isolated **Full 28-Shard (`11.44 GB`, `11,743` images)** dataset pipeline, run [`notebooks/04_full_dataset_colab.ipynb`](notebooks/04_full_dataset_colab.ipynb) on Google Colab or use `--config configs/data_full.yaml`.)*
 
 ### 3. Milestone 2 — Train, Tune & Evaluate
 ```powershell
@@ -78,3 +79,23 @@ uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```powershell
 pytest -v
 ```
+
+---
+
+## Full-Dataset Experiment (28 Shards · `11,743` Images)
+
+While all **Shard-0 baseline experiments** above are complete and verified on the local RTX 4060 (`433 / 294 / 420` images), a separate isolated pipeline is implemented for the **complete 28-shard (`11.44 GB`) SKU-110K dataset** without overwriting any Shard-0 artifacts:
+
+- **Notebook:** [`notebooks/04_full_dataset_colab.ipynb`](notebooks/04_full_dataset_colab.ipynb)
+- **Configs:** [`configs/data_full.yaml`](configs/data_full.yaml) & [`configs/train_full.yaml`](configs/train_full.yaml)
+- **Execution & Recovery Guide:** [`docs/07_full_dataset_colab_guide.md`](docs/07_full_dataset_colab_guide.md)
+
+| Experiment Tier | Dataset Scope (`train / val / test`) | Training / Resume Config | Validation Status | Held-Out Test Status |
+| --- | --- | --- | --- | --- |
+| **Shard-0 Baseline (RTX 4060)** | `433 / 294 / 420` (`1,147` imgs) | Complete (`local_tuned_yolo11s_960`) | **Complete** (`F1@0.5 = 0.8471`, `MAE = 16.98`) | **Complete** (`mAP@0.5 = 0.8098`, `MAE = 17.22`) |
+| **Full-Dataset Run (28 Shards)** | `8,219 / 588 / 2,936` raw (`11,743` imgs) | Resumable `YOLO11s @ 960` (`save_period=2`, Drive atomic sync) | **Pending Colab GPU Execution** *(prior partial run reached Epoch 15/50 `val mAP@0.5 = 0.920` before T4 disconnect)* | **Pending Colab GPU Execution** *(strictly locked after validation)* |
+
+### Colab & Model Download Instructions
+1. Open [`notebooks/04_full_dataset_colab.ipynb`](notebooks/04_full_dataset_colab.ipynb) in Google Colab with a **T4 / L4 / A100 GPU**, mount Google Drive, and run Cells 1–8 sequentially (see [`docs/07_full_dataset_colab_guide.md`](docs/07_full_dataset_colab_guide.md)).
+2. If Colab disconnects, re-run **Cell 1**, **Cell 2** (restores cached shards from Drive), and **Cell 4** with `AUTO_RESUME = True` (resumes cleanly from `weights/last.pt`).
+3. Download standalone weights (`Smart_Retail_Inventory_Detection_Full/models/best.pt`) and deliverables (`full_dataset_deliverables.zip`) directly from Google Drive without pushing heavy `.pt` checkpoints to GitHub, then launch FastAPI via `MODEL_PATH=models/full_dataset/best.pt uvicorn api.main:app --port 8000`.

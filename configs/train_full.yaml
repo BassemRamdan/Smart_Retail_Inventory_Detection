@@ -1,0 +1,22 @@
+# Full-Dataset YOLO11s Training Configuration (isolated from Shard-0 models & runs)
+seed: 42
+
+yolo:
+  model: yolo11s.pt
+  imgsz: 960
+  epochs: 50
+  batch: 16              # Dynamically scaled in Colab based on GPU VRAM (e.g. T4=8, L4/A100=16)
+  patience: 15           # Early stopping patience on validation fitness
+  save_period: 2         # Periodic epoch checkpoints (epoch*.pt) in addition to best.pt & last.pt
+  amp: true              # Mixed precision training on CUDA GPUs
+  max_det: 900           # Training validation-pass cap (exceeds val peak 718; tuned rigorously on val only)
+  project: runs/detect_full
+  name: full_yolo11s_960
+  # Augmentation review: keep vertical flip disabled (shelves are upright), allow mild lighting/scale jitter
+  flipud: 0.0
+  fliplr: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  mosaic: 1.0
+  close_mosaic: 10

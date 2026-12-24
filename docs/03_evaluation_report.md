@@ -62,3 +62,19 @@ Charts generated in [`data/meta/figures/model_comparison.png`](../data/meta/figu
   1. Single-class (`object`) dataset — reports total/zone product counts rather than brand-level SKU counts.
   2. Visible-only counts — back-of-shelf stacked or behind-row items are hidden from single-photo geometry.
   3. Residual negative bias on `300+` item shelves (`-39.0` mean bias) points toward `imgsz=1280` or tiled slicing (SAHI) as a clean future upgrade.
+
+---
+
+## 5. Full-Dataset Experiment Tier (28 Shards · Pending Colab GPU Execution)
+
+> **Strict Separation Notice:** The tables in Sections 1–4 above reflect **Shard-0 RTX 4060** results only. Full-dataset validation and final test metrics will be recorded separately below after executing [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb) on Colab GPU.
+
+| Split Tier | Dataset Coverage | Model & Settings | Validation Loss / mAP / MAE | Held-Out Test Metrics |
+| --- | --- | --- | --- | --- |
+| **Shard-0 Baseline (Verified)** | `433 / 294 / 420` imgs | `YOLO11s @ 960` (`max_det=600`, `conf=0.25`, `iou=0.40`) | `val F1@0.5 = 0.8471`, `MAE = 16.98` | `mAP@0.5 = 0.8098`, `MAE = 17.22`, `RMSE = 30.30` |
+| **Full-Dataset Validation (`val`)** | `~588` raw `val` imgs | `YOLO11s @ 960` (`configs/train_full.yaml`, `--val-only --study-max-det`) | *Pending GPU Execution* *(earlier uninterrupted T4 epoch 15 reached `val mAP@0.5=0.920` before disconnect)* | *(Never used for tuning)* |
+| **Full-Dataset Final Held-Out Test (`test`)** | `2,936` official `test` imgs | Locked `(conf, iou, max_det)` from Validation | — | *Pending one-shot GPU execution after validation locks* |
+
+### Full-Dataset Evaluation Upgrades Implemented (`src/evaluation/`)
+1. **Unclipped Raw Collection & `max_det` Investigation:** [`investigate_max_det`](../src/evaluation/threshold_tuning.py) tests candidate `max_det` values derived from empirical `train/val` GT percentiles (`derive_candidate_max_det_values`) and logs truncation rate (`pred == cap`), crowded recall, and MAE before selecting `max_det` on `val` only.
+2. **Cached Single-Pass Detection & Stratification:** [`evaluate_detection_dataset`](../src/evaluation/evaluate_detection.py) computes pairwise IoUs once per image across `0.50:0.95` and reports detection by **object size** (`small <32px`, `medium 32–96px`, `large >=96px`) and **crowded shelf subsets** (`>=200`, `>=300`) alongside counting error (`MAE`, `RMSE`, `MAPE`).

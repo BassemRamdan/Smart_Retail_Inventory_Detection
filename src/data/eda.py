@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -18,16 +19,46 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 COLORS = {"train": "#2a6fbb", "val": "#e08a1e", "test": "#3a9a5b"}
+SHARD_NPY_RE = re.compile(r"^(train|val|test)_\d+\.npy$")
 
 
 def load_object_arrays(meta_dir: Path) -> dict[str, np.ndarray]:
-    """Load per-split object `(w, h, covered_share)` arrays from `meta/*.npy`."""
+    """Load per-split object `(w, h, covered_share)` arrays from shard `meta/*.npy`."""
     objects: dict[str, np.ndarray] = {}
     for split in ("train", "val", "test"):
-        files = sorted(meta_dir.glob(f"{split}_*.npy"))
+        files = sorted(
+            p for p in meta_dir.glob(f"{split}_*.npy") if SHARD_NPY_RE.match(p.name)
+        )
         if files:
             objects[split] = np.concatenate([np.load(f) for f in files])
     return objects
+
+
+def build_object_count_distribution(meta: pd.DataFrame) -> pd.DataFrame:
+    """Compute min, median, mean, p95, p99, max, and crowded-shelf counts per split."""
+    rows: list[dict[str, Any]] = []
+    for split in ("train", "val", "test"):
+        counts = meta.loc[meta["split"] == split, "boxes"]
+        if len(counts) == 0:
+            continue
+        arr = counts.to_numpy(dtype=np.float64)
+        rows.append(
+            {
+                "split": split,
+                "images": int(len(arr)),
+                "min": int(arr.min()),
+                "median": round(float(np.median(arr)), 1),
+                "mean": round(float(np.mean(arr)), 1),
+                "p95": round(float(np.percentile(arr, 95)), 1),
+                "p99": round(float(np.percentile(arr, 99)), 1),
+                "max": int(arr.max()),
+                "gt_over_300": int((arr > 300).sum()),
+                "gt_over_500": int((arr > 500).sum()),
+                "gt_over_600": int((arr > 600).sum()),
+                "gt_over_700": int((arr > 700).sum()),
+            }
+        )
+    return pd.DataFrame(rows).set_index("split") if rows else pd.DataFrame()
 
 
 def build_eda_tables(
@@ -237,17 +268,25 @@ def export_summary_json(
     settings: dict[str, Any],
     out_path: Path,
 ) -> None:
-    """Write `summary.json` capturing Milestone 1 metrics for reports."""
+    """Write `summary.json` and `dataset_integrity_report.json` capturing Milestone 1 metrics."""
     def _plain(df: pd.DataFrame) -> list[dict[str, Any]]:
         return json.loads(df.reset_index().to_json(orient="records"))
 
+    gt_dist = build_object_count_distribution(meta)
+    pair_breakdown = (
+        pairs.groupby(["split_a", "split_b"]).size().rename("pairs").reset_index().to_dict(orient="records")
+        if len(pairs)
+        else []
+    )
     summary = {
         "settings": settings,
         "quality": _plain(quality),
         "eda": _plain(eda_table),
+        "object_count_distribution": _plain(gt_dist),
         "density_groups": _plain(density_groups),
         "split": _plain(split_table),
         "near_duplicate_pairs": len(pairs),
+        "near_duplicate_breakdown": pair_breakdown,
         "brightness": _plain(meta.groupby("split")["brightness"].describe().round(1)),
         "original_sizes": _plain(
             meta.groupby(["width", "height"])
@@ -260,6 +299,18 @@ def export_summary_json(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
+    integrity = {
+        "settings": settings,
+        "quality": summary["quality"],
+        "split": summary["split"],
+        "object_count_distribution": summary["object_count_distribution"],
+        "near_duplicate_pairs": len(pairs),
+        "near_duplicate_breakdown": pair_breakdown,
+    }
+    (out_path.parent / "dataset_integrity_report.json").write_text(
+        json.dumps(integrity, indent=2), encoding="utf-8"
+    )
+
 
 def package_report_zip(meta_dir: Path, processed_dir: Path, out_zip_stem: Path) -> Path:
     """Bundle EDA figures, summary JSON, mapping CSVs, and data.yaml into a zip archive."""
@@ -267,7 +318,7 @@ def package_report_zip(meta_dir: Path, processed_dir: Path, out_zip_stem: Path) 
     shutil.rmtree(staging, ignore_errors=True)
     if (meta_dir / "figures").exists():
         shutil.copytree(meta_dir / "figures", staging / "figures")
-    for fname in ("summary.json", "class_mapping.csv", "near_duplicate_pairs.csv"):
+    for fname in ("summary.json", "dataset_integrity_report.json", "class_mapping.csv", "near_duplicate_pairs.csv"):
         src = meta_dir / fname
         if src.exists():
             staging.mkdir(parents=True, exist_ok=True)

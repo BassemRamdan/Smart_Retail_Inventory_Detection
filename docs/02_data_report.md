@@ -81,3 +81,16 @@ Measured after scaling to the baseline `640×640` canvas:
 | `test` | 420 | 420 | 0 | 36.6% |
 
 - `near_duplicate_pairs.csv` confirms **`0`** cross-split pairs within Hamming distance `<= 25` on the Shard-0 export.
+
+---
+
+## 6. Full-Dataset Pipeline (28 Shards · `11.44 GB` · Isolated Architecture)
+Live inspection of Hugging Face `benjamintli/sku110k` confirms **28 Parquet shards** (`11,743` total images):
+- `train`: `19` shards (`8,194.7 MB`, `8,219` raw images)
+- `validation` (`val`): `2` shards (`592.9 MB`, `588` raw images)
+- `test`: `7` shards (`2,922.9 MB`, `2,936` raw images)
+
+Improvements added in [`src/data/export_sku110k.py`](../src/data/export_sku110k.py) and [`src/data/eda.py`](../src/data/eda.py) for full-scale execution in [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb) (`configs/data_full.yaml`):
+1. **Strict Shard CSV/NPY Filtering:** Uses regex matching `^(train|val|test)_\d+\.(csv|npy)$` so `class_mapping.csv` and `near_duplicate_pairs.csv` never contaminate quality checks.
+2. **Exact Bounding-Box Deduplication:** Removes identical duplicate raw `(x, y, w, h)` boxes and post-letterbox YOLO duplicates deterministically while logging `duplicate_boxes` vs `duplicate_boxes_removed`.
+3. **Complete Integrity Report & Object-Count Quantiles:** Outputs `dataset_integrity_report.json` with `missing_images`, `damaged_images`, `invalid_annotations`, cross-split leakage counts, and per-split `min / median / mean / p95 / p99 / max` GT object-count statistics to empirically inform `max_det` before training (`full_dataset` metrics populated once Colab run completes).

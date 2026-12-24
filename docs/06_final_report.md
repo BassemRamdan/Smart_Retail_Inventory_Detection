@@ -29,7 +29,9 @@ All candidate models were trained and evaluated strictly with validation-only `(
 | YOLO11n Baseline (`640`) | `(0.25, 0.40)` | `0.7374` | `0.4144` | `0.8064 / 0.7714` | `17.84` | `31.01` | `11.78%` |
 | **YOLO11s Tuned (`960`, Promoted)** | **`(0.25, 0.40)`** | **`0.8098`** | **`0.4946`** | **`0.8524 / 0.8360`** | **`17.22`** | **`30.30`** | **`11.71%`** |
 
-- **28-Shard Colab Scaling Note:** Full-dataset training in `notebooks/02_train_and_tune.ipynb` (`8,210 train / 587 val`) reached **`val mAP@0.5 = 0.920` (`mAP@0.5:0.95 = 0.578`) at Epoch 15/50** before the free Tesla T4 session disconnected mid-Epoch 16. Complete held-out test metrics across all splits remain anchored in our local RTX 4060 suite above.
+- **Full-Dataset Experiment Tier (28 Shards · Pending Colab GPU Execution):**
+  - Pipeline infrastructure (`configs/data_full.yaml`, `configs/train_full.yaml`, [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb), [`docs/07_full_dataset_colab_guide.md`](07_full_dataset_colab_guide.md)) is ready with Google Drive shard caching, atomic `last.pt` resume (`tests/test_training_resume.py` verified on CPU), data-driven `max_det` study, small/medium/large detection breakdown, and strict separation between `val` and untouched `2,936`-image `test`.
+  - Earlier partial `02_train_and_tune.ipynb` Colab run reached **`val mAP@0.5 = 0.920` (`mAP@0.5:0.95 = 0.578`) at Epoch 15/50** before free T4 timeout; full-dataset final validation and held-out test evaluations await Colab GPU execution without altering Shard-0 baselines.
 
 ---
 

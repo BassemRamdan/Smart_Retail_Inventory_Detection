@@ -1,0 +1,21 @@
+# Full-Dataset SKU-110K configuration (isolated from Shard-0 `data/meta/` and `data/processed/`)
+path: data/processed_full
+train: train.txt
+val: val.txt
+test: test.txt
+
+names:
+  0: object
+
+pipeline:
+  repo: benjamintli/sku110k
+  size: 640
+  export_size: 1280
+  min_side: 2
+  seed: 42
+  max_distance: 25
+  deduplicate_boxes: true
+  max_shards:
+    train: null
+    val: null
+    test: null
