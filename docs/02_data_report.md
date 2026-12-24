@@ -1,6 +1,6 @@
 # Data Report — SKU-110K Exploration, Quality & Leakage Control
 
-Observed metrics below come directly from the reproducible Milestone 1 Shard-0 export (`python -m src.data.run_milestone1 --train-shards 1 --val-shards 1 --test-shards 1`, `data/meta/summary.json`, `1,147` images / `167,899` bounding boxes), alongside observations from the full 28-shard Google Colab run (`8,210` train / `587` val images active in `notebooks/02_train_and_tune.ipynb`).
+Observed metrics in Sections 1–5 come from the reproducible Milestone 1 Shard-0 export (`python -m src.data.run_milestone1 --train-shards 1 --val-shards 1 --test-shards 1`, `data/meta/summary.json`, `1,147` images / `167,899` bounding boxes), while Section 6 reports the complete **28-shard (`11.44 GB`, `11,732` clean images)** execution from [`notebooks/04_full_dataset_colab.ipynb`](../notebooks/04_full_dataset_colab.ipynb).
 
 ---
 

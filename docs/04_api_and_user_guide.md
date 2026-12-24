@@ -50,7 +50,7 @@ See [`api/examples/sample_response.json`](../api/examples/sample_response.json) 
 ---
 
 ## 4. Retail Vision Web Interface (`web/`)
-Built with Stitch enterprise SaaS tokens (`#F7FAF8` primary light theme + dark mode toggle) and responsive modular ES modules across **7 dedicated views**:
+Built with the Figma & Stitch **Three-Color Brand System** (`#172B4D` Midnight Navy rail, `#4169E1` Electric Cobalt primary actions, `#F28C45` Warm Tangerine accents, `#F8FAFC` light / `#0B1220` dark surfaces, **Plus Jakarta Sans / Inter / IBM Plex Mono** typography, Lucide inline SVG icons, and interactive SVG charts via `charts.js`) across **7 dedicated views**:
 1. **Overview:** Operational KPI summary from live API history, latest audit snapshot, active model card, and recent prediction activity table.
 2. **Image Analysis:** Drag-and-drop or sample gallery, configurable `conf`/`iou`/`max_det`/`low_stock`/`zone_count`, side-by-side Original vs. Annotated canvas, zoom controls (`100%/125%/150%/200%`), toggleable boxes/scores/zones, PNG export download, and auditor count feedback.
 3. **Shelf Zone Analysis:** Detailed Left / Center / Right visible product counts, per-zone configured threshold, stock badge, and contiguous empty-gap indicators (with explicit visible-items-only reminder).

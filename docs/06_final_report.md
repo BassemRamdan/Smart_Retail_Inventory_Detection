@@ -34,7 +34,7 @@ See [`docs/03_evaluation_report.md`](03_evaluation_report.md) and [`data/meta_fu
 ## 4. Full-Stack Engineering, Live UI & MLOps (Milestones 3 & 4)
 See [`docs/04_api_and_user_guide.md`](04_api_and_user_guide.md) and [`docs/architecture_and_flows.md`](architecture_and_flows.md):
 - **Modular FastAPI Backend (`api/`):** Split into `core/` (config, logging, typed exceptions), `routes/` (`system`, `inference`, `analytics`), and `services/` (`HistoryStore`, `model_metadata`), validating uploads (`400/413/415/422`), exposing `/ready` (`503` when unloaded) + `/history` + `/alerts` + `/model-info` + `/monitoring` + `/feedback`.
-- **Enterprise Retail Vision SaaS UI (`web/`):** Built from Stitch design tokens (`#F7FAF8` primary light theme + dark mode toggle) with 7 functional workspace views powered exclusively by real backend data.
+- **Enterprise Retail Vision SaaS UI (`web/`):** Redesigned in Figma & Stitch with the **Three-Color Brand System** (`#172B4D` Midnight Navy, `#4169E1` Electric Cobalt, `#F28C45` Warm Tangerine, `#F8FAFC` light / `#0B1220` dark theme, **Plus Jakarta Sans / Inter / IBM Plex Mono** typography, and interactive SVG charts via `web/js/components/charts.js`) across 7 functional views powered exclusively by real backend data.
 - **MLOps Governance:** MLflow tracking (`58fda7da9a0e4d439292d17fcf15af5f`), version registry & rollback (`models/registry.json`: active `full_yolo11s_960`, rollback `local_tuned_yolo11s_960`), drift monitoring (`|z| > 2.0`), and uncertain detection queue (`0.20–0.45`).
 
 ![Live Web UI Shelf Inspection Screenshot](figures/ui_live_demo.png)
