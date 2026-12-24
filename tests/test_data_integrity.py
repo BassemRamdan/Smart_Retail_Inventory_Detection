@@ -63,6 +63,9 @@ def test_shard_glob_ignores_non_shard_csvs_and_deduplicates_boxes(tmp_path: Path
     assert quality.loc["train", "duplicate_boxes_removed"] == 1
     assert quality.loc["train", "missing_images"] == 0
     assert quality.loc["train", "invalid_annotations"] == 0
+    assert quality.loc["train", "parquet_records"] == 1
+    assert quality.loc["train", "verified_images"] == 1
+    assert quality.loc["train", "verified_annotations"] == 2
 
     objects = load_object_arrays(meta_dir)
     assert set(objects.keys()) == {"train", "val", "test"}

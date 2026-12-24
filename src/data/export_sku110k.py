@@ -275,8 +275,11 @@ def export_dataset(
                 _restore_shard_tar(shard_tar, processed_dir, meta_dir)
 
             if done.exists() and done_npy.exists():
-                first_row = pd.read_csv(done, nrows=1)
-                if len(first_row) == 0 or (processed_dir / "images" / split / f"{first_row.iloc[0]['name']}.jpg").exists():
+                shard_df = pd.read_csv(done, usecols=["name"])
+                if len(shard_df) == 0 or (
+                    (processed_dir / "images" / split / f"{shard_df.iloc[0]['name']}.jpg").exists()
+                    and (processed_dir / "images" / split / f"{shard_df.iloc[-1]['name']}.jpg").exists()
+                ):
                     continue
 
             path = download_shard(repo, filename, raw_dir)
@@ -364,6 +367,8 @@ def run_quality_checks(
 
     missing_by_split: dict[str, int] = {"train": 0, "val": 0, "test": 0}
     invalid_by_split: dict[str, int] = {"train": 0, "val": 0, "test": 0}
+    verified_imgs_by_split: dict[str, int] = {"train": 0, "val": 0, "test": 0}
+    verified_ann_by_split: dict[str, int] = {"train": 0, "val": 0, "test": 0}
 
     for row in tqdm(meta.itertuples(), total=len(meta), desc="checking labels"):
         img_path = processed_dir / "images" / row.split / f"{row.name}.jpg"
@@ -393,6 +398,10 @@ def run_quality_checks(
             invalid_by_split[row.split] = invalid_by_split.get(row.split, 0) + 1
             if strict:
                 raise AssertionError(f"Invalid or mismatched annotation for {row.name}")
+            continue
+
+        verified_imgs_by_split[row.split] = verified_imgs_by_split.get(row.split, 0) + 1
+        verified_ann_by_split[row.split] = verified_ann_by_split.get(row.split, 0) + len(lines)
 
     quality = (
         meta.groupby("split")
@@ -411,8 +420,11 @@ def run_quality_checks(
     )
     quality["boxes_removed"] = quality["boxes_before"] - quality["boxes_after"]
     quality["damaged_images"] = damaged.groupby("split").size().reindex(quality.index, fill_value=0)
+    quality["parquet_records"] = quality["images"] + quality["damaged_images"]
     quality["missing_images"] = [missing_by_split.get(s, 0) for s in quality.index]
     quality["invalid_annotations"] = [invalid_by_split.get(s, 0) for s in quality.index]
+    quality["verified_images"] = [verified_imgs_by_split.get(s, 0) for s in quality.index]
+    quality["verified_annotations"] = [verified_ann_by_split.get(s, 0) for s in quality.index]
     quality = quality.reindex(["train", "val", "test"]).dropna(how="all")
     return meta, quality
 

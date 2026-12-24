@@ -95,6 +95,9 @@ def write_clean_splits_and_yaml(
 
     split_table = updated.groupby("split").agg(images=("name", "size"), used=("used", "sum"))
     split_table["removed for leakage"] = split_table["images"] - split_table["used"]
+    if "boxes" in updated.columns:
+        retained_boxes = updated[updated["used"]].groupby("split")["boxes"].sum().astype(int)
+        split_table["annotations_used"] = retained_boxes.reindex(split_table.index, fill_value=0)
     total_used = max(1, int(split_table["used"].sum()))
     split_table["share of used (%)"] = (split_table["used"] / total_used * 100).round(1)
     return split_table.reindex(["train", "val", "test"]).dropna(how="all")
