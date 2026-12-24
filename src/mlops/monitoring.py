@@ -38,14 +38,18 @@ def log_inference_event(
 
 
 def load_events(log_path: Path) -> list[dict[str, Any]]:
-    """Read logged JSONL inference or feedback events."""
+    """Read logged JSONL inference or feedback events, skipping blank or malformed lines."""
     if not log_path.exists():
         return []
-    return [
-        json.loads(line)
-        for line in log_path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+    events: list[dict[str, Any]] = []
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return events
 
 
 def summarize_monitoring_metrics(log_path: Path, feedback_path: Path | None = None) -> dict[str, Any]:
