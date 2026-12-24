@@ -27,15 +27,23 @@ This guide covers running the **complete 28-shard (`11.44 GB`, `11,743` images) 
 
 ---
 
-## 3. Recovering After a Colab Disconnection
-1. Open the same Drive account and reconnect a GPU runtime.
-2. Re-run **Cell 1** (mount Drive & clone repo).
-3. Re-run **Cell 2**: previously finished shard `.tar` files on Drive restore into `/content/sku110k_full/processed` automatically, skipping Hugging Face re-downloads.
-4. Re-run **Cell 4** (`AUTO_RESUME = True`): `train_yolo` restores `DRIVE_ROOT/runs/full_yolo11s_960/weights/last.pt`, inspects `ckpt["epoch"]`, and continues cleanly from the exact interrupted epoch rather than restarting Epoch 0.
+## 3. Running on a Fresh GPU-Enabled Google Account (Using Existing Drive Cache)
+When switching to another Google account with GPU quota while reusing the persisted Phase 1 Drive dataset (`Smart_Retail_Inventory_Detection_Full`):
+1. **Share Drive Folder:** From the original Drive account (`bassemx85@gmail.com`), share `Smart_Retail_Inventory_Detection_Full` with the fresh Google account (**Editor** permission keeps all training outputs inside the same folder; **Viewer** reads the 28 cached tars safely and writes training outputs to `/content/drive/MyDrive/Smart_Retail_Inventory_Detection_Full_Outputs`).
+2. **Add Shortcut to `My Drive`:** On the fresh Google account under **Google Drive → Shared with me**, right-click `Smart_Retail_Inventory_Detection_Full` → **Organize → Add shortcut to Drive → My Drive** (the notebook also auto-scans `/content/drive/.shortcut-targets-by-id/*/Smart_Retail_Inventory_Detection_Full` and supports `CUSTOM_DRIVE_DATASET_ROOT` in Cell 4).
+3. **Run Restored Pipeline:** Select **Runtime → Change runtime type → T4 / L4 / A100 GPU**, then run **Cells 2 → 3 → 4 → 6** (`REQUIRE_DRIVE_CACHE = True` guarantees all 28 shards restore directly from Drive with **zero** Hugging Face downloads and fails fast if the Drive cache is missing), followed by **Cell 8 → Cell 10 → Cell 12 → Cell 14 → Cell 16**.
 
 ---
 
-## 4. Downloading & Serving Standalone Weights Locally
+## 4. Recovering After a Colab Disconnection
+1. Open the same Drive account (or any shared GPU account with shortcut access) and reconnect a GPU runtime.
+2. Re-run **Cell 2** (mount Drive & clone repo), **Cell 3**, and **Cell 4** (VRAM-aware setup & Drive root detection).
+3. Re-run **Cell 6**: all 28 `.tar` shard files on Drive restore into `/content/sku110k_full/processed` automatically (`skip_hf = True`), skipping Hugging Face downloads.
+4. Re-run **Cell 8** (rebuilds `COLAB_TRAIN_CFG` on VM), then **Cell 10** (`AUTO_RESUME = True`): `train_yolo` restores `DRIVE_RUN_BACKUP/weights/last.pt` (with `weights_prev/last.pt` fallback), inspects `ckpt["epoch"]`, and continues cleanly from the exact interrupted epoch rather than restarting Epoch 0.
+
+---
+
+## 5. Downloading & Serving Standalone Weights Locally
 Heavy weights (`*.pt`) stay excluded from GitHub (`.gitignore`). After Colab completes:
 1. Download `Smart_Retail_Inventory_Detection_Full/models/best.pt` (and optionally `full_dataset_deliverables.zip`) from Google Drive or attach `best.pt` to a GitHub Release.
 2. Save the checkpoint locally as `models/full_dataset/best.pt` (preserving Shard-0's `models/best.pt`), or update [`configs/inference.yaml`](../configs/inference.yaml) / env vars (`MODEL_PATH`, `CONF_THRESHOLD`, `IOU_THRESHOLD`, `MAX_DET`).

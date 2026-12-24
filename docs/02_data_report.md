@@ -105,7 +105,12 @@ Executed end-to-end across all **28 Hugging Face shards** (`commit c1a338d`) wit
 | `test` | 2,936 | 1 | 2,935 | 431,419 | 0 | 0 | **2,935** | **431,419** |
 | **Total** | **11,743** | **5** | **11,738** | **1,730,199** | **3** | **6** | **11,732** | **1,729,257** |
 
-- **Disk Consistency & Leakage Check:** `missing_images = 0` and `invalid_annotations = 0` across all splits. 256-bit dHash (`MAX_DISTANCE = 25`) identified `6` cross-split pairs (`train` vs `test`: `4`, `train` vs `val`: `1`, `val` vs `test`: `1`); `5` images were removed from `train` and `1` from `val`, leaving all `2,935` decoded `test` images untouched (`70.0% / 5.0% / 25.0%` used share).
+- **Disk Consistency, Damaged Records & Leakage Audit:**
+  - Verified directly by restoring all 28 Drive `.tar` archives cleanly (`MATCHES_PERSISTED_QUALITY = True`): `missing_images = 0` and `invalid_annotations = 0` across all restored splits (`8,215 train / 588 val / 2,935 test` verified images; `1,207,812 / 90,968 / 431,419` verified annotations).
+  - **5 source records failed image decoding during Parquet export** (`error != ""`) and were automatically excluded from disk export, label generation, and all split files (`0` occurrences on disk or in `train.txt` / `val.txt` / `test.txt`):
+    - **`test` (`1` damaged record):** `test_004_00251` — `"image file is truncated (14 bytes not processed)"` (`2,936` raw Parquet records → `2,935` verified held-out test images).
+    - **`train` (`4` damaged records):** `train_008_00113` (`"image file is truncated (23 bytes not processed)"`), `train_012_00155` (`"broken data stream when reading image file"`), `train_018_00302` (`"image file is truncated (3 bytes not processed)"`), and `train_018_00349` (`"image file is truncated (10 bytes not processed)"`).
+  - **Cross-Split Leakage Check (`256-bit dHash`, `MAX_DISTANCE = 25`):** Identified `6` cross-split pairs (`train` vs `test`: `4`, `train` vs `val`: `1`, `val` vs `test`: `1`); removed `5` images from `train` and `1` from `val`, leaving all `2,935` verified `test` images untouched (`70.0% / 5.0% / 25.0%` used share). Re-running `find_near_duplicate_pairs` after cleanup confirmed **`0` remaining leakage pairs**, **`0` cross-split filename overlaps**, and `100%` valid label linkage for `8,210 train / 587 val / 2,935 test` entries.
 - **GT Object Counts Per Image (`object_count_distribution`):**
   - `train`: min `1`, median `138.0`, mean `147.0`, p95 `223.3`, p99 `301.7`, max **`576`** (`gt_over_300: 83`, `gt_over_500: 6`).
   - `val`: min `40`, median `139.0`, mean `154.7`, p95 `231.3`, p99 `412.2`, max **`718`** (`gt_over_300: 15`, `gt_over_500: 4`, `gt_over_600: 1`, `gt_over_700: 1`).
