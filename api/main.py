@@ -6,11 +6,14 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
 from api.schemas import FeedbackRequest, FeedbackResponse, HealthResponse, PredictionResponse
 from api.service import ShelfAnalysisService
+
+_ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def create_app(service: ShelfAnalysisService | None = None) -> FastAPI:
@@ -35,7 +38,7 @@ def create_app(service: ShelfAnalysisService | None = None) -> FastAPI:
         file: UploadFile = File(..., description="Shelf photo (JPEG/PNG/WEBP)"),
         low_stock_threshold: int = Form(10, ge=0),
         conf_threshold: float = Form(0.25, ge=0.01, le=0.99),
-        iou_threshold: float = Form(0.50, ge=0.05, le=0.95),
+        iou_threshold: float = Form(0.40, ge=0.05, le=0.95),
         zone_count: int = Form(3, ge=1, le=10),
     ) -> dict[str, Any]:
         svc: ShelfAnalysisService = request.app.state.service
@@ -68,6 +71,34 @@ def create_app(service: ShelfAnalysisService | None = None) -> FastAPI:
     @app.get("/monitoring", tags=["mlops"])
     def monitoring(request: Request) -> dict[str, Any]:
         return request.app.state.service.monitoring_report()
+
+    @app.get("/samples", tags=["demo"])
+    def list_samples() -> dict[str, list[str]]:
+        """List up to 6 held-out test shelf photos available locally for one-click demos."""
+        samples_dir = Path("data/processed/images/test")
+        if not samples_dir.exists():
+            return {"samples": []}
+        files = sorted(
+            p.name
+            for p in samples_dir.iterdir()
+            if p.is_file() and p.suffix.lower() in _ALLOWED_IMAGE_EXTS
+        )[:6]
+        return {"samples": files}
+
+    @app.get("/samples/{filename}", tags=["demo"])
+    def get_sample(filename: str) -> FileResponse:
+        """Serve a safe local held-out test photo by exact filename."""
+        samples_dir = Path("data/processed/images/test").resolve()
+        safe_name = Path(filename).name
+        target = (samples_dir / safe_name).resolve()
+        if (
+            safe_name != filename
+            or target.parent != samples_dir
+            or target.suffix.lower() not in _ALLOWED_IMAGE_EXTS
+            or not target.is_file()
+        ):
+            raise HTTPException(status_code=404, detail="Sample photo not found.")
+        return FileResponse(target)
 
     web_dir = Path("web")
     if web_dir.exists():

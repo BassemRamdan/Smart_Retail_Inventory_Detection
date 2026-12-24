@@ -1,5 +1,46 @@
 {
-  "active_version": null,
-  "rollback_version": null,
-  "versions": []
+  "active_version": "local_tuned_yolo11s_960",
+  "rollback_version": "local_baseline_yolo11n_640",
+  "versions": [
+    {
+      "version_id": "local_baseline_yolo11n_640",
+      "backend": "yolo",
+      "weights_path": "models\\local_baseline_yolo11n_640_best.pt",
+      "mlflow_run_id": "b8648bf5218f4b62912663537069efb5",
+      "metrics": {
+        "metrics/precision_B_": 0.8200981561784536,
+        "metrics/recall_B_": 0.7283603096410978,
+        "metrics/mAP50_B_": 0.789986476560518,
+        "metrics/mAP50-95_B_": 0.4385739742445577,
+        "fitness": 0.4385739742445577
+      },
+      "created_at": "2026-12-23T20:11:26.069760+00:00"
+    },
+    {
+      "version_id": "local_tuned_yolo11s_960",
+      "backend": "yolo",
+      "weights_path": "models\\local_tuned_yolo11s_960_best.pt",
+      "mlflow_run_id": "9f106cfcdfc84e92b738f11d38b7ce4d",
+      "metrics": {
+        "metrics/precision_B_": 0.8783190679720569,
+        "metrics/recall_B_": 0.8138521259449275,
+        "metrics/mAP50_B_": 0.8770911391360577,
+        "metrics/mAP50-95_B_": 0.5272797981879662,
+        "fitness": 0.5272797981879662
+      },
+      "created_at": "2026-12-23T20:23:27.167976+00:00"
+    },
+    {
+      "version_id": "local_faster_rcnn_comparison",
+      "backend": "faster_rcnn",
+      "weights_path": "models\\local_faster_rcnn_comparison_best.pth",
+      "mlflow_run_id": "2da49b49f20a44c0bb6fb190e6a65a56",
+      "metrics": {
+        "best_val_loss": 0.8967202193028218,
+        "final_train_loss": 0.8535692762891087,
+        "final_val_loss": 0.8967202193028218
+      },
+      "created_at": "2026-12-23T20:44:23.659459+00:00"
+    }
+  ]
 }

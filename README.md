@@ -1,27 +1,49 @@
 # Smart Retail Inventory Detection
 
-A shelf-analysis system that **detects visible retail products in shelf photos**, counts visible items, and **flags empty or low-stock shelf areas** against a store-configurable threshold.
+**Project 3 · Alexandria National University · AI Platforms Projects**
 
-> **Important Scope Note:** Counts cover items visible in the uploaded shelf photo only—not back-room or warehouse inventory.
+An end-to-end computer vision & MLOps shelf-analysis system that **detects visible retail products in shelf photos**, counts visible items by horizontal zone, and **flags empty or low-stock shelf areas** against a store-configurable threshold.
+
+> **Important Scope Note:** Counts cover **items visible in the uploaded shelf photo only**—not back-room or warehouse inventory. Counts reflect a single class (`object`, SKU-110K).
+
+---
+
+## Key Verified Results (RTX 4060 Held-Out Test Suite · 420 Shelf Images)
+
+| Model (`max_det=600`) | Input Size | Val Opt `(conf, iou)` | `mAP@0.5` | `mAP@0.5:0.95` | `Precision / Recall` | Counting `MAE` | `RMSE` | `MAPE` |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Faster R-CNN `ResNet50-FPN v2` | `640` | `(0.15, 0.40)` | `0.6765` | `0.3560` | `0.7509 / 0.7125` | `21.83` | `37.49` | `14.47%` |
+| YOLO11n (Baseline) | `640` | `(0.25, 0.40)` | `0.7374` | `0.4144` | `0.8064 / 0.7714` | `17.84` | `31.01` | `11.78%` |
+| **YOLO11s (Tuned, Promoted)** | **`960`** | **`(0.25, 0.40)`** | **`0.8098`** | **`0.4946`** | **`0.8524 / 0.8360`** | **`17.22`** | **`30.30`** | **`11.71%`** |
+
+- **Milestone 1 EDA Findings (`data/meta/summary.json`, 1,147 Shard-0 images / 167,899 boxes):** `70.1–73.0%` of objects fall under `32px` at `640×640` (`0.0% >=96px`), and shelf density peaks at `533` items (`718` in full 28-shard `val`), justifying `imgsz=960` and `max_det=600`.
+- **Full 28-Shard Colab Scaling:** `notebooks/02_train_and_tune.ipynb` (`8,210 train / 587 val`) reached **`val mAP@0.5 = 0.920` (`mAP@0.5:0.95 = 0.578`) at Epoch 15/50** before free Colab T4 session limits disconnected mid-Epoch 16.
+- **Live Web UI (`Retail Vision`):** Built with Stitch design tokens and modern responsive CSS (`@container`, `:has()`, `color-mix()`, `light-dark()`, accessible `<dialog>`), verified live with real YOLO inference (`127.15 ms` warm latency, zero console/layout errors).
+
+![Live Web UI Shelf Inspection Screenshot](docs/figures/ui_live_demo.png)
+
+---
 
 ## Project Structure
 
 ```text
 Smart_Retail_Inventory_Detection/
-├── configs/           # Central dataset, training, inference, and MLflow configs
-├── data/              # Dataset documentation, metadata/EDA outputs, gitignored raw/processed files
-├── notebooks/         # Colab Milestone 1 & training notebooks
+├── configs/           # Central dataset, training, inference (960px, conf=0.25, iou=0.40), and MLflow configs
+├── data/              # Dataset docs, verified Shard-0 EDA figures & evaluation JSONs (raw/processed gitignored)
+├── notebooks/         # 01 Milestone 1, 02 Colab Train & Tune, 03 Executed Error Analysis
 ├── src/
-│   ├── data/          # preprocessing.py (shared), export_sku110k.py, leakage_check.py, eda.py, torch_dataset.py
-│   ├── models/        # train_yolo.py, train_faster_rcnn.py, detector.py, counting.py
-│   ├── evaluation/    # Held-out test detection metrics, separate counting error, threshold tuning
-│   └── mlops/         # MLflow experiment tracking, monitoring, drift checks, review queue
-├── api/               # FastAPI REST service (/health, /predict, /feedback, /monitoring, /docs)
-├── web/               # Accessible HTML/CSS/JS shelf-analysis overlay interface
-├── models/            # Saved model checkpoints (gitignored) & registry.json
-├── tests/             # Automated unit, preprocessing parity, counting, API, and scenario tests
-└── docs/              # Proposal, Data Report, Evaluation Report, API Guide, MLOps Plan, Final Report
+│   ├── data/          # preprocessing.py (shared EXIF + letterbox parity), export, dHash leakage control, EDA
+│   ├── models/        # train_yolo.py, train_faster_rcnn.py, detector.py, counting.py (NMS & zone gaps)
+│   ├── evaluation/    # run_eval.py, evaluate_detection.py, evaluate_counting.py, threshold_tuning.py
+│   └── mlops/         # MLflow tracking, model registry & rollback, monitoring, drift alerts, review queue
+├── api/               # FastAPI REST service (/health, /predict, /feedback, /monitoring, /samples, /docs)
+├── web/               # Retail Vision HTML/CSS/Canvas interface (light/dark themes, zone bars, feedback loop)
+├── models/            # Registry metadata (registry.json); heavy *.pt/*.pth checkpoints gitignored
+├── tests/             # pytest suite covering preprocessing, NMS/zones, leakage, MLOps, API, and scenarios
+└── docs/              # Reports (01–06), UI screenshots, Canva technical report & presentation PDFs
 ```
+
+---
 
 ## Quickstart
 
@@ -32,31 +54,27 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Milestone 1 — Data Export, EDA, and Leakage Filtering
-Run a 1-shard smoke test first, or set `max_shards: null` in `configs/data.yaml` for the full SKU-110K dataset:
+### 2. Milestone 1 — Data Export, EDA & Leakage Control
 ```powershell
-python -m src.data.run_milestone1 --config configs/data.yaml
+python -m src.data.run_milestone1 --train-shards 1 --val-shards 1 --test-shards 1
 ```
-If you already ran `AI_Platform_Final_Project_Milestone1.ipynb` on Google Colab, place the extracted `report_files.zip` contents under `data/meta/` and `sku110k_ready.zip` under `data/processed/`.
+*(Set `max_shards: null` in `configs/data.yaml` or run on Colab for the full 28-shard export.)*
 
-### 3. Milestone 2 — Train & Evaluate Detectors
-Train YOLO (recommended after verifying `path:` in `configs/data.yaml` / `data/processed/data.yaml`):
+### 3. Milestone 2 — Train, Tune & Evaluate
 ```powershell
-python -m src.models.train_yolo --data data/processed/data.yaml --imgsz 960 --max-det 500
-```
-Or train Faster R-CNN baseline using `ShelfDataset`:
-```powershell
-python -m src.models.train_faster_rcnn --processed-dir data/processed --imgsz 640
+python -m src.models.train_yolo --data data/processed/data.yaml --model yolo11s.pt --imgsz 960 --epochs 25 --batch 4 --max-det 600 --name local_tuned_yolo11s_960
+python -m src.models.train_faster_rcnn --processed-dir data/processed --imgsz 640 --epochs 2 --batch-size 4 --name local_faster_rcnn_comparison
+python -m src.evaluation.run_eval --model models/best.pt --backend yolo --imgsz 960 --max-det 600 --out data/meta/evaluation_summary.json --version local_tuned_yolo11s_960
 ```
 
 ### 4. Milestone 3 — Run REST API & Web Interface
 ```powershell
-uvicorn api.main:app --reload --port 8000
+uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
-- Web UI: `http://127.0.0.1:8000/`
-- Interactive Swagger / OpenAPI docs: `http://127.0.0.1:8000/docs`
+- **Web Interface:** `http://127.0.0.1:8000/`
+- **Interactive OpenAPI Docs:** `http://127.0.0.1:8000/docs`
 
 ### 5. Run Automated Tests
 ```powershell
-pytest
+pytest -v
 ```

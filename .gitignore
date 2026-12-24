@@ -24,10 +24,10 @@ sku110k_data/
 *.parquet
 
 # Model weights & training artifacts
-models/*.pt
-models/*.pth
-models/*.onnx
-models/*.engine
+*.pt
+*.pth
+*.onnx
+*.engine
 runs/
 
 # MLOps / Runtime logs

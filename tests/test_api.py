@@ -119,3 +119,46 @@ def test_predict_feedback_monitoring_and_web_ui(tmp_path: Path) -> None:
     assert mon.status_code == 200
     assert mon.json()["summary"]["total_requests"] == 1
     assert mon.json()["summary"]["live_counting_mae"] == 1.0
+
+    samples_res = client.get("/samples")
+    assert samples_res.status_code == 200
+    assert "samples" in samples_res.json()
+    assert client.get("/samples/does_not_exist.jpg").status_code == 404
+
+
+def test_zone_low_stock_scales_with_total_threshold(tmp_path: Path) -> None:
+    class DenseZoneDetector(FakeDetector):
+        def predict(self, photo: Any, **kwargs: Any) -> dict[str, Any]:
+            canvas, info = preprocess_photo(photo)
+            dets = [Detection(x1=10.0 + z * 100.0 + i * 2.0, y1=20.0, x2=25.0 + z * 100.0 + i * 2.0, y2=80.0, confidence=0.9) for z in range(3) for i in range(5)]
+            summary = summarize_shelf_inventory(
+                detections=dets,
+                image_width=info["w"],
+                low_stock_threshold=kwargs["low_stock_threshold"],
+                zone_count=kwargs["zone_count"],
+                zone_low_stock_threshold=kwargs["zone_low_stock_threshold"],
+            )
+            return {
+                "backend": "test-fake",
+                "model_version": "v0-test",
+                "image_width": int(info["w"]),
+                "image_height": int(info["h"]),
+                "latency_ms": 1.0,
+                **summary,
+            }
+
+    svc = ShelfAnalysisService(
+        config_path=Path("configs/inference.yaml"),
+        detector=DenseZoneDetector(),
+        monitoring_log_path=tmp_path / "events.jsonl",
+        review_queue_path=tmp_path / "queue.jsonl",
+        feedback_log_path=tmp_path / "feedback.jsonl",
+    )
+    client = TestClient(create_app(service=svc))
+    res = client.post(
+        "/predict",
+        files={"file": ("shelf.png", _png_bytes(300, 200), "image/png")},
+        data={"low_stock_threshold": "24", "zone_count": "3"},
+    )
+    assert res.status_code == 200
+    assert all(z["is_low_stock"] is True for z in res.json()["zones"])

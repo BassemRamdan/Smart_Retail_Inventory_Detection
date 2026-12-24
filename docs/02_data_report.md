@@ -1,29 +1,83 @@
 # Data Report — SKU-110K Exploration, Quality & Leakage Control
 
-> Fill in observed metrics and attach generated PNG charts from `data/meta/summary.json` and `data/meta/figures/` once the full Milestone 1 export finishes.
+Observed metrics below come directly from the reproducible Milestone 1 Shard-0 export (`python -m src.data.run_milestone1 --train-shards 1 --val-shards 1 --test-shards 1`, `data/meta/summary.json`, `1,147` images / `167,899` bounding boxes), alongside observations from the full 28-shard Google Colab run (`8,210` train / `587` val images active in `notebooks/02_train_and_tune.ipynb`).
+
+---
 
 ## 1. Dataset Source & License Notes
-- **Original Source:** SKU-110K (Goldman et al., CVPR 2019 — `eg4000/SKU110K_CVPR19`).
-- **Source Mirror Used:** Hugging Face `benjamintli/sku110k`.
-- **License / Permitted Usage:** *[Inspect and document exact license terms from the original repository and dataset card before final submission.]*
+- **Original Source:** SKU-110K — Goldman et al., *"Precise Detection in Densely Packed Scenes"*, CVPR 2019 ([`eg4000/SKU110K_CVPR19`](https://github.com/eg4000/SKU110K_CVPR19)).
+- **Source Mirror Used:** Hugging Face [`benjamintli/sku110k`](https://huggingface.co/datasets/benjamintli/sku110k) (streaming Parquet shards).
+- **License & Permitted Usage:** Released strictly for **academic, research, and non-commercial purposes** by the original authors (Trax Retail / Bar-Ilan University). `benjamintli/sku110k` inherits those non-commercial/academic terms. Commercial usage requires explicit authorization from the dataset authors.
+
+---
 
 ## 2. Class Mapping & Scope
-See `data/README.md` and `data/meta/class_mapping.csv`.
+See [`data/README.md`](../data/README.md) and [`data/meta/class_mapping.csv`](../data/meta/class_mapping.csv):
 
-## 3. Preprocessing Pipeline
-Implemented identically in `src/data/preprocessing.py` (tested in `tests/test_preprocessing.py`):
-1. EXIF orientation normalization (`ImageOps.exif_transpose`).
-2. Aspect-ratio-preserving `letterbox` onto `(114, 114, 114)` square canvas at `EXPORT_SIZE = 1280`, resized to model input `SIZE`.
-3. Coordinate clamping, `MIN_SIDE` filtering, and exact inverse mapping (`boxes_to_original`).
+| Dataset Label | Meaning | YOLO Class ID | Faster R-CNN Class ID |
+| --- | --- | --- | --- |
+| `object` | Any visible product on the shelf | `0` | `1` (`0` = background) |
 
-## 4. Data Quality & EDA Findings
-- **Quality table:** *[Insert `quality` table from `summary.json`]*
-- **Object Size Distribution (`figures/object_size_distribution.png`):** *[Document % small `<32px`, medium `32-96px`, large `>=96px` and justify training resolution `640` vs `960`/`1280`.]*
-- **Shelf Density & Imbalance (`figures/shelf_density.png`):** *[Insert `density_groups` distribution `0-50` to `300+`.]*
-- **Occlusion & Lighting (`figures/occlusion_and_lighting.png`):** *[Summarize overlap share `>20%` and brightness range.]*
-- **Camera Angles (`figures/camera_angles.png`):** *[Record manual count out of 12 sampled photos: frontal vs. tilted vs. side.]*
+> **Scope Boundary:** Counts reflect **visible items in the uploaded shelf photo only** (not back-room or warehouse inventory). Multi-SKU classification is future work (requires crop-level barcode/OCR or a multi-class dataset such as RPC).
+
+---
+
+## 3. Preprocessing Pipeline (Training = Inference Parity)
+Implemented identically in [`src/data/preprocessing.py`](../src/data/preprocessing.py) and tested in `tests/test_preprocessing.py`:
+1. **EXIF orientation normalization (`ImageOps.exif_transpose`):** Rotates smartphone/camera photos upright (`62` rotated photos corrected in Shard 0 alone) before box coordinate processing.
+2. **Aspect-ratio-preserving `letterbox`:** Pads onto a `(114, 114, 114)` square canvas at `EXPORT_SIZE = 1280`, then scales to detector resolution (`640` or `960`).
+3. **Box clamping & `MIN_SIDE = 2` filtering:** Clips boxes extending outside image bounds (`565` boxes adjusted across Shard 0) and discards degenerate slivers.
+4. **Exact inverse coordinate mapping (`boxes_to_original`):** Maps detector predictions cleanly back to original uploaded pixel dimensions for overlay rendering and zone counting.
+
+---
+
+## 4. Data Quality & EDA Findings (Shard 0 · 1,147 Images · 167,899 Boxes)
+
+### 4.1 Quality Verification
+| Split | Images | Boxes Before | Boxes After | Repeated Boxes | Outside Bounds Fixed | EXIF Rotated | Empty Images | Damaged Images |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `train` | 433 | 62,387 | 62,387 | 0 | 239 | 21 | 0 | 0 |
+| `val` | 294 | 44,051 | 44,051 | 0 | 136 | 16 | 0 | 0 |
+| `test` | 420 | 61,461 | 61,461 | 0 | 190 | 25 | 0 | 0 |
+
+### 4.2 Object Size Distribution ([`object_size_distribution.png`](../data/meta/figures/object_size_distribution.png))
+Measured after scaling to the baseline `640×640` canvas:
+| Split | Small `<32px` (%) | Medium `32–96px` (%) | Large `>=96px` (%) | Median Side (px) | Overlapped `>20%` IoU (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `train` | 70.1% | 29.9% | 0.0% | 27.1 px | 0.0% |
+| `val` | 73.0% | 27.0% | 0.0% | 26.0 px | 0.0% |
+| `test` | 71.1% | 28.9% | 0.0% | 26.3 px | 0.0% |
+
+**Architectural Takeaway:** Over **70%** of products shrink below `32×32 px` at `640×640` and **0.0%** reach `96 px`. Upgrading detector input resolution from `640` to **`960×960`** directly targets these tiny densely packed SKUs.
+
+### 4.3 Shelf Density & Imbalance ([`shelf_density.png`](../data/meta/figures/shelf_density.png))
+- Mean visible items per photo: `144.1` (`train`), `149.8` (`val`), `146.3` (`test`).
+- Maximum visible items in one Shard-0 image: **`501`** (`train`), **`466`** (`val`), **`533`** (`test`) — and **`718`** in the full 28-shard `val` split observed in Colab.
+- Standard detector defaults (`max_det=300` in YOLO, `100` in Faster R-CNN) silently truncate crowded shelves; we set **`max_det = 600`** (`box_detections_per_img = 600`).
+
+| Density Bucket | Train (%) | Val (%) | Test (%) |
+| --- | ---: | ---: | ---: |
+| `0–50` | 0.7% | 0.3% | 0.2% |
+| `51–100` | 4.6% | 2.7% | 4.5% |
+| `101–150` | 64.0% | 61.6% | 61.9% |
+| `151–200` | 23.8% | 26.2% | 26.0% |
+| `201–300` | 6.2% | 8.2% | 6.2% |
+| `300+` | 0.7% | 1.0% | 1.2% |
+
+### 4.4 Brightness & Original Photo Resolutions ([`occlusion_and_lighting.png`](../data/meta/figures/occlusion_and_lighting.png), [`camera_angles.png`](../data/meta/figures/camera_angles.png))
+- Grayscale brightness (0–255 scale): `train` mean `116.1` (`43.3–157.3`), `val` mean `118.3` (`46.9–162.9`), `test` mean `118.3` (`80.1–173.5`).
+- Top original camera portrait resolutions: `2448×3264` (`478` images), `1920×2560` (`236` images), `2336×4160` (`89` images), `2340×4160` (`75` images), plus landscape shots (`3264×2448`, `2560×1920`). Visual inspection grids are saved in `data/meta/figures/camera_angles.png` and `data/meta/figures/extreme_cases.png`.
+
+---
 
 ## 5. Split Justification & Leakage Mitigation
-- Preserves official `train / val / test` split boundaries, keeping `test` strictly untouched.
-- Computes 256-bit dHash across splits (`MAX_DISTANCE = 25`): removes `val` images matching `test`, and `train` images matching `val` or `test`.
-- *[Insert `split` table and inspect `figures/near_duplicates.png`.]*
+- Official Hugging Face `train / val / test` partitions are respected, keeping **`test` strictly held out** for final reporting.
+- [`src/data/leakage_check.py`](../src/data/leakage_check.py) computes a **256-bit difference hash (dHash)** for every image (`MAX_DISTANCE = 25`): near-duplicate views matching `test` are removed from `val`/`train`, and views matching `val` are removed from `train`.
+
+| Split | Exported Images | Retained Images | Removed for Leakage | Share of Used (%) |
+| --- | ---: | ---: | ---: | ---: |
+| `train` | 433 | 433 | 0 | 37.8% |
+| `val` | 294 | 294 | 0 | 25.6% |
+| `test` | 420 | 420 | 0 | 36.6% |
+
+- `near_duplicate_pairs.csv` confirms **`0`** cross-split pairs within Hamming distance `<= 25` on the Shard-0 export.

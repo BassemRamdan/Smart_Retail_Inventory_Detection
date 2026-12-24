@@ -1,11 +1,11 @@
 # Dataset Documentation & Data Dictionary
 
 ## 1. Source & Provenance
-- **Primary Dataset:** SKU-110K (Goldman et al., *"Precise Detection in Densely Packed Scenes"*, CVPR 2019).
-- **Distribution Used in Milestone 1:** Hugging Face dataset [`benjamintli/sku110k`](https://huggingface.co/datasets/benjamintli/sku110k) (Parquet shards for `train`, `val`, `test`).
-- **License & Usage Verification (Action Required Before Final Submission):**
-  - Confirm and record the exact license/terms from the original SKU-110K repository (`eg4000/SKU110K_CVPR19`) and the Hugging Face dataset card.
-  - Ensure usage aligns strictly with academic / course-project permitted terms.
+- **Primary Dataset:** SKU-110K (Goldman et al., *"Precise Detection in Densely Packed Scenes"*, CVPR 2019, `eg4000/SKU110K_CVPR19`).
+- **Distribution Used:** Hugging Face dataset [`benjamintli/sku110k`](https://huggingface.co/datasets/benjamintli/sku110k) (Parquet shards for `train`, `val`, `test`).
+- **License & Usage Terms:**
+  - The original SKU-110K dataset from `eg4000/SKU110K_CVPR19` (Trax Retail / Bar-Ilan University) is released strictly for **academic, research, and non-commercial use**; commercial redistribution or commercial deployment requires separate permission from the dataset creators.
+  - `benjamintli/sku110k` is an unofficial Parquet re-packaging of SKU-110K that inherits the non-commercial, academic/research-only terms of the original dataset.
 
 ## 2. Class Mapping (`class_mapping.csv`)
 SKU-110K provides a single foreground label (`object`) covering any visible retail product on a shelf:

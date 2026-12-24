@@ -67,6 +67,7 @@ class ShelfAnalysisService:
                     image_size=int(self.cfg["image_size"]),
                     export_size=int(self.cfg["export_size"]),
                     max_det=int(self.cfg["max_det"]),
+                    model_version=str(self.cfg.get("model_version", "untracked")),
                 )
             except Exception as exc:
                 self.load_error = str(exc)
@@ -95,19 +96,23 @@ class ShelfAnalysisService:
 
         counting_cfg = self.cfg["counting"]
         mlops_cfg = self.cfg["mlops"]
+        effective_low = (
+            low_stock_threshold
+            if low_stock_threshold is not None
+            else int(counting_cfg["low_stock_threshold"])
+        )
+        effective_zones = zone_count if zone_count is not None else int(counting_cfg["zone_count"])
+        base_zone_low = int(counting_cfg["zone_low_stock_threshold"])
+        effective_zone_low = max(base_zone_low, (effective_low + effective_zones - 1) // effective_zones)
 
         result = self.detector.predict(
             photo=BytesIO(image_bytes),
             conf_threshold=conf_threshold if conf_threshold is not None else float(self.cfg["conf_threshold"]),
             iou_threshold=iou_threshold if iou_threshold is not None else float(self.cfg["iou_threshold"]),
             max_det=int(self.cfg["max_det"]),
-            low_stock_threshold=(
-                low_stock_threshold
-                if low_stock_threshold is not None
-                else int(counting_cfg["low_stock_threshold"])
-            ),
-            zone_count=zone_count if zone_count is not None else int(counting_cfg["zone_count"]),
-            zone_low_stock_threshold=int(counting_cfg["zone_low_stock_threshold"]),
+            low_stock_threshold=effective_low,
+            zone_count=effective_zones,
+            zone_low_stock_threshold=effective_zone_low,
             empty_gap_ratio=float(counting_cfg["empty_gap_ratio"]),
             uncertain_conf_low=float(mlops_cfg["uncertain_conf_low"]),
             uncertain_conf_high=float(mlops_cfg["uncertain_conf_high"]),

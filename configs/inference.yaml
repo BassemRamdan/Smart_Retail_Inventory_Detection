@@ -1,11 +1,12 @@
 # Runtime inference & counting configuration (Milestone 2 & 3)
 backend: yolo                # "yolo" | "faster_rcnn"
+model_version: local_tuned_yolo11s_960
 model_path: models/best.pt
-image_size: 640              # Must match the training resolution used for the loaded weights
+image_size: 960              # Must match the training resolution used for the loaded weights
 export_size: 1280
 
 conf_threshold: 0.25
-iou_threshold: 0.50
+iou_threshold: 0.40
 max_det: 600
 
 counting:

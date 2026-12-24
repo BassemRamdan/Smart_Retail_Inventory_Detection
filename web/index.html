@@ -4,177 +4,386 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Smart Retail Inventory Detection</title>
+    <title>Smart Retail Inventory Detection — Retail Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Reddit+Sans:wght@400;600&family=Spline+Sans+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <a href="#main-content" class="skip-link visually-hidden">Skip to shelf analyzer</a>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to shelf workspace</a>
 
-    <header class="site-header">
-      <div class="container header-inner">
-        <div>
-          <p class="eyebrow">AI Platform · Project 3</p>
-          <h1>Smart Retail Inventory Detection</h1>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-2" />
+            <line x1="7" y1="8" x2="7" y2="16" />
+            <line x1="11" y1="8" x2="11" y2="16" />
+            <line x1="15" y1="8" x2="15" y2="16" />
+            <line x1="17" y1="8" x2="17" y2="16" />
+          </svg>
         </div>
-        <div id="api-health" class="health-badge" role="status" aria-live="polite">
-          Checking service status…
+        <div class="brand-titles">
+          <h1>Smart Retail Inventory Detection</h1>
+          <span class="tag-pill">Project 3 · Shelf Audit</span>
         </div>
       </div>
+
+      <nav class="topbar-actions" aria-label="Service tools">
+        <div id="api-health" class="health-pill" role="status" aria-live="polite" data-ready="pending">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="health-text">Checking service…</span>
+        </div>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="ghost-btn"
+          aria-pressed="false"
+          aria-label="Switch color theme"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <span id="theme-label">Theme: Auto</span>
+        </button>
+
+        <a href="/docs" class="ghost-btn" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span>REST API Docs</span>
+        </a>
+
+        <button id="open-monitoring-btn" type="button" class="ghost-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="m7 14 4-4 4 3 5-6" />
+          </svg>
+          <span>Monitoring</span>
+        </button>
+      </nav>
     </header>
 
-    <main id="main-content" class="container layout" tabindex="-1">
-      <section class="card controls-card" aria-labelledby="controls-heading">
-        <h2 id="controls-heading">Analyze Shelf Photo</h2>
-        <form id="analyze-form" action="/predict" method="POST" enctype="multipart/form-data" novalidate>
-          <div class="field">
-            <label for="photo-input">
-              Shelf photo <span aria-hidden="true">*</span>
-            </label>
-            <span id="photo-help" class="hint">
-              Upload a JPEG, PNG, or WEBP shelf image. Counts reflect visible items only.
-            </span>
-            <input
-              id="photo-input"
-              name="file"
-              type="file"
-              accept="image/*"
-              aria-describedby="photo-help photo-error"
-              required
-            />
-            <span id="photo-error" class="error-text" role="alert" hidden></span>
+    <div class="app-shell">
+      <aside class="control-rail" aria-label="Audit Configuration">
+        <div class="rail-scroll">
+          <div class="rail-intro">
+            <h2>Audit Configuration</h2>
+            <p>Upload a retail shelf image and tune detection parameters.</p>
           </div>
 
-          <div class="field">
-            <label for="low-stock-input">Low-stock threshold (visible items)</label>
-            <span id="threshold-help" class="hint">
-              Shelf photos with fewer visible items than this value trigger a low-stock alert.
-            </span>
-            <input
-              id="low-stock-input"
-              name="low_stock_threshold"
-              type="number"
-              min="0"
-              max="2000"
-              step="1"
-              value="10"
-              inputmode="numeric"
-              aria-describedby="threshold-help"
-              required
-            />
-          </div>
+          <form id="analyze-form" action="/predict" method="POST" enctype="multipart/form-data" novalidate>
+            <div class="field">
+              <label for="photo-input">
+                Shelf photo <span class="req-star" aria-hidden="true">*</span>
+              </label>
+              <label id="dropzone" for="photo-input" class="dropzone">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span id="file-name-label" class="dropzone-name">Choose or drop shelf photo</span>
+                <span id="photo-help" class="hint">JPEG, PNG, or WEBP (EXIF-normalized)</span>
+                <input
+                  id="photo-input"
+                  name="file"
+                  type="file"
+                  accept="image/*"
+                  class="visually-hidden"
+                  aria-describedby="photo-help photo-error"
+                  required
+                />
+              </label>
+              <span id="photo-error" class="error-text" role="alert" hidden></span>
+            </div>
 
-          <div class="field">
-            <label for="conf-input">
-              Confidence threshold: <output id="conf-output" for="conf-input">0.25</output>
-            </label>
-            <input
-              id="conf-input"
-              name="conf_threshold"
-              type="range"
-              min="0.05"
-              max="0.90"
-              step="0.05"
-              value="0.25"
-            />
-          </div>
+            <div id="samples-section" class="samples-box" hidden>
+              <span class="samples-label">Quick Held-Out Test Samples</span>
+              <div id="samples-list" class="samples-list"></div>
+            </div>
 
-          <div class="field">
-            <label for="iou-input">
-              NMS IoU threshold: <output id="iou-output" for="iou-input">0.50</output>
-            </label>
-            <input
-              id="iou-input"
-              name="iou_threshold"
-              type="range"
-              min="0.10"
-              max="0.90"
-              step="0.05"
-              value="0.50"
-            />
-          </div>
+            <div class="field">
+              <label for="low-stock-input">Low-stock threshold (visible items)</label>
+              <span id="threshold-help" class="hint">Flags shelves below this visible item count.</span>
+              <div class="input-with-unit">
+                <input
+                  id="low-stock-input"
+                  name="low_stock_threshold"
+                  type="number"
+                  min="0"
+                  max="2000"
+                  step="1"
+                  value="10"
+                  inputmode="numeric"
+                  aria-describedby="threshold-help"
+                  required
+                />
+                <span class="unit-tag">items</span>
+              </div>
+            </div>
 
-          <div class="field">
-            <label for="zone-input">Shelf zones (left-to-right columns)</label>
-            <input
-              id="zone-input"
-              name="zone_count"
-              type="number"
-              min="1"
-              max="10"
-              step="1"
-              value="3"
-              inputmode="numeric"
-            />
-          </div>
+            <div class="field slider-card">
+              <div class="slider-header">
+                <label for="conf-input">Confidence threshold</label>
+                <output id="conf-output" for="conf-input" class="mono-val">0.25</output>
+              </div>
+              <input
+                id="conf-input"
+                name="conf_threshold"
+                type="range"
+                min="0.05"
+                max="0.90"
+                step="0.05"
+                value="0.25"
+              />
+              <div class="range-scale" aria-hidden="true">
+                <span>0.05</span>
+                <span>0.90</span>
+              </div>
+            </div>
 
-          <button id="submit-btn" type="submit" class="primary-btn">
-            Run Shelf Analysis
-          </button>
+            <div class="field slider-card">
+              <div class="slider-header">
+                <label for="iou-input">NMS IoU threshold</label>
+                <output id="iou-output" for="iou-input" class="mono-val">0.40</output>
+              </div>
+              <input
+                id="iou-input"
+                name="iou_threshold"
+                type="range"
+                min="0.10"
+                max="0.90"
+                step="0.05"
+                value="0.40"
+              />
+              <div class="range-scale" aria-hidden="true">
+                <span>0.10</span>
+                <span>0.90</span>
+              </div>
+            </div>
 
-          <p id="form-status" class="status-msg" role="status" aria-live="polite"></p>
-        </form>
-      </section>
+            <div class="field">
+              <label for="zone-input">Shelf zones</label>
+              <select id="zone-input" name="zone_count">
+                <option value="3" selected>3 (Left, Center, Right)</option>
+                <option value="2">2 (Left, Right)</option>
+                <option value="4">4 (Quartered)</option>
+                <option value="5">5 (5 Columns)</option>
+              </select>
+            </div>
 
-      <section class="card results-card" aria-labelledby="results-heading">
-        <div class="results-header">
-          <h2 id="results-heading">Shelf Overlay &amp; Inventory Summary</h2>
-          <a href="/docs" class="docs-link" target="_blank" rel="noopener noreferrer">
-            REST API Docs
-          </a>
+            <button id="submit-btn" type="submit" class="primary-btn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3" />
+              </svg>
+              <span>Run Shelf Analysis</span>
+            </button>
+
+            <p id="form-status" class="status-msg" role="status" aria-live="polite"></p>
+          </form>
         </div>
+
+        <footer class="rail-footer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <p>Counts cover visible items in the photo only, not back-room inventory.</p>
+        </footer>
+      </aside>
+
+      <main id="main-content" class="workspace" tabindex="-1">
+        <div class="workspace-head">
+          <div>
+            <h2>Shelf Inspection Report</h2>
+            <p id="workspace-subtitle" class="subtitle">Upload a shelf photo or choose a sample to inspect counts and gaps.</p>
+          </div>
+          <span id="model-version-pill" class="mono-pill">Waiting for inference</span>
+        </div>
+
+        <section class="kpi-grid" aria-label="Detection summary metrics">
+          <article class="kpi-card">
+            <header class="kpi-top">
+              <h3>Visible Items</h3>
+              <span class="kpi-icon" aria-hidden="true">#</span>
+            </header>
+            <div class="kpi-body">
+              <strong id="metric-count" class="kpi-value">—</strong>
+              <span id="metric-count-sub" class="kpi-sub">detected</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <header class="kpi-top">
+              <h3>Stock Status</h3>
+              <span class="kpi-icon" aria-hidden="true">●</span>
+            </header>
+            <div class="kpi-body">
+              <span id="metric-status" class="status-badge" data-stock="idle">READY</span>
+              <span id="metric-threshold-sub" class="kpi-sub">OK / Low / Empty</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <header class="kpi-top">
+              <h3>Mean Confidence</h3>
+              <span class="kpi-icon" aria-hidden="true">%</span>
+            </header>
+            <div class="kpi-body">
+              <strong id="metric-conf" class="kpi-value">—</strong>
+              <span id="metric-uncertain-sub" class="kpi-sub">detection score</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <header class="kpi-top">
+              <h3>Latency</h3>
+              <span class="kpi-icon" aria-hidden="true">ms</span>
+            </header>
+            <div class="kpi-body">
+              <strong id="metric-latency" class="kpi-value">—</strong>
+              <span id="metric-backend-sub" class="kpi-sub">end-to-end</span>
+            </div>
+          </article>
+        </section>
 
         <div id="alert-banner" class="alert-banner" role="status" aria-live="polite" hidden></div>
 
-        <div class="metrics-grid" aria-label="Detection summary metrics">
-          <div class="metric-box">
-            <span class="metric-label">Visible Items</span>
-            <strong id="metric-count" class="metric-value">—</strong>
+        <section id="loading-panel" class="state-card" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <div>
+            <h3>Running Shelf Analysis…</h3>
+            <p>Applying EXIF-aware letterboxing, object detection, NMS deduplication, and zone gap inspection.</p>
           </div>
-          <div class="metric-box">
-            <span class="metric-label">Stock Status</span>
-            <strong id="metric-status" class="metric-value">—</strong>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">Mean Confidence</span>
-            <strong id="metric-conf" class="metric-value">—</strong>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">Latency</span>
-            <strong id="metric-latency" class="metric-value">—</strong>
-          </div>
+        </section>
+
+        <div id="results-split" class="workspace-split">
+          <section class="stage-card" aria-labelledby="stage-title">
+            <div class="stage-toolbar">
+              <div class="stage-title-group">
+                <h3 id="stage-title">Interactive Shelf Canvas</h3>
+                <span id="image-dims-label" class="mono-meta">—</span>
+              </div>
+              <div class="stage-switches">
+                <label class="switch-label" for="toggle-boxes-btn">
+                  <span>Boxes</span>
+                  <button id="toggle-boxes-btn" type="button" role="switch" aria-checked="true" class="switch-btn">
+                    <span class="switch-thumb"></span>
+                  </button>
+                </label>
+                <label class="switch-label" for="toggle-labels-btn">
+                  <span>Scores</span>
+                  <button id="toggle-labels-btn" type="button" role="switch" aria-checked="false" class="switch-btn">
+                    <span class="switch-thumb"></span>
+                  </button>
+                </label>
+                <label class="switch-label" for="toggle-zones-btn">
+                  <span>Zone Lines</span>
+                  <button id="toggle-zones-btn" type="button" role="switch" aria-checked="true" class="switch-btn">
+                    <span class="switch-thumb"></span>
+                  </button>
+                </label>
+              </div>
+            </div>
+
+            <figure class="canvas-stage">
+              <canvas id="overlay-canvas" aria-label="Shelf photo with predicted bounding boxes and zone dividers"></canvas>
+              <div id="canvas-empty-hint" class="canvas-empty-overlay">
+                <p>No shelf photo analyzed yet. Select a file or sample image and click <strong>Run Shelf Analysis</strong>.</p>
+              </div>
+              <figcaption id="canvas-caption" class="visually-hidden">
+                Shelf image inspection canvas.
+              </figcaption>
+            </figure>
+
+            <div class="stage-legend">
+              <div class="legend-items">
+                <span class="legend-item"><i class="swatch-box"></i>Detected Product</span>
+                <span class="legend-item"><i class="swatch-gap"></i>Empty Gap (&ge;20% width)</span>
+                <span class="legend-item"><i class="swatch-zone"></i>Zone Divider</span>
+              </div>
+              <span id="stage-footer-meta" class="mono-meta">Shared preprocessing parity</span>
+            </div>
+          </section>
+
+          <section class="zone-panel" aria-label="Zone analytics and review">
+            <div class="table-card">
+              <div class="card-header">
+                <h3>Shelf Zone Breakdown</h3>
+                <span id="zone-thresh-note" class="mono-meta">threshold: 10</span>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <caption class="visually-hidden">Visible product count, low-stock flag, and max empty gap per shelf zone</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Zone</th>
+                      <th scope="col">Visible Count</th>
+                      <th scope="col">Low-Stock Flag</th>
+                      <th scope="col">Max Empty Gap</th>
+                    </tr>
+                  </thead>
+                  <tbody id="zones-tbody">
+                    <tr>
+                      <td colspan="4" class="empty-cell">No analysis run yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <article class="bars-card">
+              <div class="card-header">
+                <h3>Empty-Space Distribution</h3>
+                <span class="mono-meta">Horizontal %</span>
+              </div>
+              <div id="gap-bars" class="gap-bars">
+                <p class="empty-cell">Run analysis to compute per-zone shelf gaps.</p>
+              </div>
+            </article>
+
+            <article id="feedback-card" class="feedback-card" hidden>
+              <div class="card-header">
+                <h3>Auditor Count Feedback</h3>
+                <span class="mono-meta">MLOps Loop</span>
+              </div>
+              <form id="feedback-form" class="feedback-form">
+                <div class="feedback-row">
+                  <div class="field">
+                    <label for="true-count-input">Verified visible count</label>
+                    <input id="true-count-input" name="true_count" type="number" min="0" max="2000" required />
+                  </div>
+                  <button id="feedback-submit-btn" type="submit" class="secondary-btn">Submit Count</button>
+                </div>
+                <p id="feedback-status" class="status-msg" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+          </section>
         </div>
+      </main>
+    </div>
 
-        <figure class="canvas-frame">
-          <canvas id="overlay-canvas" aria-label="Shelf photo with predicted bounding boxes"></canvas>
-          <figcaption id="canvas-caption">
-            Select a shelf photo and click Run Shelf Analysis to visualize boxes and zone boundaries.
-          </figcaption>
-        </figure>
-
-        <div class="table-wrap">
-          <table>
-            <caption>Category and Shelf Zone Breakdown</caption>
-            <thead>
-              <tr>
-                <th scope="col">Zone</th>
-                <th scope="col">Visible Count</th>
-                <th scope="col">Low-Stock Flag</th>
-                <th scope="col">Max Empty Gap</th>
-              </tr>
-            </thead>
-            <tbody id="zones-tbody">
-              <tr>
-                <td colspan="4">No analysis run yet.</td>
-              </tr>
-            </tbody>
-          </table>
+    <dialog id="monitoring-dialog" class="modal-dialog" aria-labelledby="monitoring-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="monitoring-title">MLOps Runtime Monitoring</h2>
+          <p class="hint">Aggregated latency, confidence telemetry, live MAE, and drift alerts.</p>
         </div>
-      </section>
-    </main>
-
-    <footer class="site-footer container">
-      <p>Counts represent visible shelf items in the uploaded photo only.</p>
-    </footer>
+        <button id="close-monitoring-btn" type="button" class="ghost-btn" aria-label="Close monitoring modal">Close</button>
+      </div>
+      <div id="monitoring-content" class="modal-body">
+        <p>Loading telemetry…</p>
+      </div>
+    </dialog>
 
     <script src="/app.js" defer></script>
   </body>

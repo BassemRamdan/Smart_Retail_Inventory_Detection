@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 from pathlib import Path
@@ -63,8 +64,10 @@ def train_yolo(
         patience=int(yolo_cfg.get("patience", 15)),
         max_det=resolved_max_det,
         seed=int(cfg.get("seed", 42)),
-        project=yolo_cfg.get("project", "runs/detect"),
+        workers=2 if os.name == "nt" else 4,
+        project=str(Path(yolo_cfg.get("project", "runs/detect")).resolve()),
         name=resolved_name,
+        exist_ok=True,
     )
 
     save_dir = Path(results.save_dir)

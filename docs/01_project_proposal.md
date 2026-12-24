@@ -1,18 +1,17 @@
 # Project Proposal — Smart Retail Inventory Detection
 
 ## 1. Problem Definition
-Retail store teams need fast shelf audits to spot empty facings and low-stock shelves without manually counting hundreds of tightly packed products. This system accepts shelf photos, detects visible retail products, counts items, and raises alerts when total shelf counts or horizontal shelf zones drop below a store-configured threshold.
+Retail store teams need fast shelf audits to spot empty facings and low-stock shelves without manually counting hundreds of tightly packed products. This system accepts shelf photos, detects visible retail products, counts visible items, and raises alerts when total shelf counts or horizontal shelf zones drop below a store-configured threshold.
 
 ## 2. Explicit Scope & Dataset Alignment
-- **Visible-Only Scope:** Predictions quantify items visible in the photo only (not warehouse or back-room inventory).
-- **Single-Class vs. Category Scope (`SKU-110K`):**
-  - `SKU-110K` annotates every product with one generic class (`object`), enabling dense product localization and total/zone counting across crowded supermarket shelves.
-  - **Decision (Team to Confirm):**
-    - *Option A (Single-Class + Zone/Gap Flagging):* Detect and count all visible products (`object`) and flag overall low-stock counts and empty shelf gaps per zone.
-    - *Option B (Two-Stage Category/SKU Expansion):* Pair the SKU-110K detector with a secondary crop classifier trained on a multi-class dataset (such as RPC) for per-category counts.
+- **Visible-Only Scope:** Predictions quantify items **visible in the shelf photo only**—not warehouse or back-room inventory.
+- **Confirmed Scope Decision (`SKU-110K`, single class `object`):**
+  - `SKU-110K` annotates every visible product with one generic class (`object`), enabling dense localization (`up to 533–718 items per photo`) and accurate total/zone occupancy counting across supermarket aisles.
+  - **Adopted Scope (Option A — Single-Class + Spatial Zone & Gap Flagging):** Detect and count all visible products (`object`), divide shelves into configurable horizontal zones (`Left`, `Center`, `Right`), flag empty gaps (`>= 20%` zone width), and enforce both store-wide and per-zone low-stock thresholds.
+  - **Future Expansion (Option B):** Pair `best.pt` crops with barcode/OCR or a multi-class RPC crop classifier to break counts down by brand/SKU without re-annotating dense bounding boxes.
 
-## 3. Target Architecture & Milestones
-1. **Data (`src/data/`):** Reproducible Parquet export, EXIF-aware letterboxing (`preprocessing.py`), quality checks, EDA, and cross-split dHash leakage removal.
-2. **Model (`src/models/`, `src/evaluation/`):** Baseline detector + fine-tuned YOLO / Faster R-CNN comparison, confidence/NMS threshold tuning, and separate detection (`mAP`, `P`, `R`) vs. counting (`MAE`, `RMSE`) evaluation on held-out test data.
-3. **Deploy (`api/`, `web/`):** FastAPI REST service importing the exact `preprocessing.py` pipeline + web UI overlaying bounding boxes, counts, and low-stock alerts.
-4. **MLOps (`src/mlops/`):** MLflow experiment tracking, `models/registry.json` versioning/rollback, runtime telemetry, drift checks, and uncertain-sample review queue.
+## 3. System Architecture & Milestones
+1. **Milestone 1 · Data (`src/data/`):** Reproducible Hugging Face Parquet streaming export, EXIF-aware letterboxing (`src/data/preprocessing.py`), quality checks, object-size/density EDA, and 256-bit cross-split dHash leakage filtering (`docs/02_data_report.md`).
+2. **Milestone 2 · Model (`src/models/`, `src/evaluation/`):** Multi-architecture comparison (`YOLO11n @ 640`, `YOLO11s @ 960`, `Faster R-CNN ResNet50-FPN v2`), validation `(conf, iou)` threshold tuning, and held-out `test` evaluation reporting detection (`mAP`, `P`, `R`) separately from counting errors (`MAE`, `RMSE`, `MAPE`, density buckets) (`docs/03_evaluation_report.md`).
+3. **Milestone 3 · Deploy (`api/`, `web/`):** FastAPI REST service importing `src/data/preprocessing.py` identically + accessible HTML/CSS/Canvas Web UI (`Retail Vision`) overlaying bounding boxes, scores, zone dividers, counts, and low-stock banners (`docs/04_api_and_user_guide.md`).
+4. **Milestone 4 · MLOps (`src/mlops/`):** MLflow experiment tracking (`sqlite:///mlflow.db`), `models/registry.json` versioning/rollback, JSONL runtime latency/confidence telemetry, drift alerts, and uncertain-detection review queue with `/feedback` loop (`docs/05_mlops_plan.md`).
